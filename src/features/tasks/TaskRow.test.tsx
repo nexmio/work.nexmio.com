@@ -12,7 +12,7 @@ import { TaskRow } from "./TaskRow";
 const task = makeTask({
   title: "Order 20 extra licences for the new laptops",
   made: "2026-10-30",
-  steps: [{ line: 4, text: "Ask for a price", done: false, key: "s1" }],
+  steps: [{ line: 4, text: "Ask for a price", done: false, key: "s1", note: "" }],
 });
 
 describe("TaskRow", () => {

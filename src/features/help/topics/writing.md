@@ -18,7 +18,7 @@ Above every page is a toolbar. Select some text and click a button, or click fir
 
 ## You do not have to know Markdown
 
-Nexmio Work shows your page nicely while you write: `**bold**` appears bold, and the marks are hidden when the cursor leaves the line. The buttons add the marks for you.
+Nexmio Work shows your page nicely while you write: bold, italic and struck-through text look that way, and their marks (`**`, `_`, `~~`) are never shown. To make a word plain again, click in it and press the same button (or **Ctrl+B**, **Ctrl+I**). Other marks, such as `#` of a heading, show only on the line you are writing. The buttons add the marks for you.
 
 | You type     | You get                       |
 | ------------ | ----------------------------- |
@@ -66,7 +66,7 @@ flowchart LR
 
 ## Markdown in other boxes
 
-The boxes where you write more than one line (the page of a task, an epic or an idea, the log of a task, the notes of a meeting) work like a small page: `**bold**` shows as bold when the cursor leaves the line, lists continue with Enter, **Tab** and **Shift+Tab** indent, and **Ctrl+B** and **Ctrl+I** make the selection bold or italic. A log line stays one line. Boxes for one line (a title, a task, a step) are plain text.
+The boxes where you write more than one line (the page of a task, an epic or an idea, the log of a task, the notes of a meeting) work like a small page: bold text shows as bold, lists continue with Enter, **Tab** and **Shift+Tab** indent, and **Ctrl+B** and **Ctrl+I** make the selection bold or italic. The AI bar works in them: select text, or press **Ctrl/Cmd+K**. A log line stays one line. Boxes for one line (a title, a task, a step) are plain text.
 
 ## Writing in a table
 

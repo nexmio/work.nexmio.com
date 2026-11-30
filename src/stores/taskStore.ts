@@ -2,8 +2,8 @@ import { create } from "zustand";
 import type { MetaPatch } from "@/bindings/MetaPatch";
 import type { Epic } from "@/bindings/Epic";
 import type { Task } from "@/bindings/Task";
-import type { TaskLog } from "@/bindings/TaskLog";
 import type { TaskStep } from "@/bindings/TaskStep";
+import type { TaskLog } from "@/bindings/TaskLog";
 import { api, toApiError } from "@/lib/api";
 import { flushPendingWrites } from "@/lib/flush";
 import { taskRef, taskText, todayIso, ALL_AREA } from "@/lib/taskLogic";
@@ -121,6 +121,8 @@ interface TaskState {
   deleteLog: (t: Task, l: TaskLog) => Promise<void>;
   /** Sets the note of a task (empty text removes it). */
   setNote: (t: Task, text: string) => Promise<void>;
+  /** Sets the one-line note of a step of the task (empty text removes it). */
+  setStepNote: (t: Task, step: TaskStep, text: string) => Promise<void>;
   /** Sets the description of an epic (the text under its heading). */
   setDescription: (epicPath: string, text: string) => Promise<void>;
   /** Adds tasks to a note (for example the ones the AI found in it). */
@@ -376,7 +378,8 @@ export const useTaskStore = create<TaskState>((set, get) => {
       set({ selected });
     },
     open: (t) => {
-      set({ selected: { path: t.path, line: t.line, title: t.title } });
+      // The full page takes over from the quick look, which would otherwise come back later.
+      set({ selected: { path: t.path, line: t.line, title: t.title }, looking: null });
       useUiStore.getState().setCenterView("task");
     },
     add: async (text, note, steps, path) => {
@@ -461,6 +464,9 @@ export const useTaskStore = create<TaskState>((set, get) => {
     },
     setNote: async (t, text) => {
       await mutate(t.path, () => api.taskSetNote(t.path, t.line, t.key, text));
+    },
+    setStepNote: async (t, step, text) => {
+      await mutate(t.path, () => api.taskSetStepNote(t.path, step.line, step.key, text));
     },
     setDescription: async (epicPath, text) => {
       try {

@@ -1,6 +1,7 @@
 //! Tasks that live in notes. A task is a Markdown checklist line (`- [ ] Title #tag made:2026-10-14`).
 //! Under it, indented: checklist lines are its steps, list items that start with a date
-//! (`- 2026-10-14 What happened`) are its log, and plain text lines are its note. Everything is
+//! (`- 2026-10-14 What happened`) are its log, and plain text lines are its note. Plain text
+//! right under a step, indented more than the step, is that step's note. Everything is
 //! plain Markdown that reads well in any other editor. This module reads those lines and edits
 //! them in place. The older forms, quote lines for the log (`> 2026-10-14 …`) and the note
 //! (`> text`), are still read; a line Nexmio Work writes uses the new form.
@@ -26,6 +27,12 @@ pub struct TaskStep {
     pub done: bool,
     /// A fingerprint of the line; an edit is refused when the line changed since it was read.
     pub key: String,
+    /// The step's own note, as one line (empty when it has none).
+    pub note: String,
+    /// The last line of the step: its own, or the last line of its note.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub end: u32,
 }
 
 /// One dated line of a task's log.
@@ -284,12 +291,30 @@ pub fn parse(path: &str, content: &str) -> Vec<Task> {
     let mut tasks: Vec<Task> = Vec::new();
     // The open task and its indent: later checklist lines that are indented more are its steps.
     let mut current: Option<(usize, usize)> = None; // (index in tasks, indent)
+                                                    // The indent of the step on the line before, or whose note that line belongs to.
+    let mut step: Option<usize> = None;
     for (n, raw) in lines.iter().enumerate() {
         if !live[n] {
             current = None;
+            step = None;
             continue;
         }
         let line = raw.trim_end_matches('\r');
+        if let (Some((idx, _)), Some(step_indent)) = (current, step) {
+            if is_note_line(line, step_indent) && !NOTE_RE.is_match(line) {
+                let t = &mut tasks[idx];
+                if let Some(s) = t.steps.last_mut() {
+                    if !s.note.is_empty() {
+                        s.note.push(' ');
+                    }
+                    s.note.push_str(unescaped(line.trim()));
+                    s.end = n as u32;
+                    t.end = n as u32;
+                    continue;
+                }
+            }
+        }
+        step = None;
         if let Some(c) = TASK_RE.captures(line) {
             let indent = indent_of(&c[1]);
             let done = &c[2] != " ";
@@ -301,8 +326,11 @@ pub fn parse(path: &str, content: &str) -> Vec<Task> {
                         text: c[3].trim().to_string(),
                         done,
                         key: line_key(line),
+                        note: String::new(),
+                        end: n as u32,
                     });
                     t.end = n as u32;
+                    step = Some(indent);
                     continue;
                 }
             }
@@ -364,13 +392,7 @@ pub fn parse(path: &str, content: &str) -> Vec<Task> {
                 if !t.note.is_empty() {
                     t.note.push('\n');
                 }
-                let text = line.trim();
-                // A note line that would look like a list item or a quote is written with a `\`.
-                let text = match text.strip_prefix('\\') {
-                    Some(rest) if MARKED_RE.is_match(rest) => rest,
-                    _ => text,
-                };
-                t.note.push_str(text);
+                t.note.push_str(unescaped(line.trim()));
                 t.end = n as u32;
                 continue;
             }
@@ -385,6 +407,15 @@ pub fn parse(path: &str, content: &str) -> Vec<Task> {
         }
     }
     tasks
+}
+
+/// A note line as the person wrote it. One that would look like a list item or a quote is kept
+/// in the file with a `\` before it.
+fn unescaped(text: &str) -> &str {
+    match text.strip_prefix('\\') {
+        Some(rest) if MARKED_RE.is_match(rest) => rest,
+        _ => text,
+    }
 }
 
 fn conflict() -> AppError {
@@ -607,7 +638,7 @@ pub fn add_step(content: &str, line: u32, key: &str, text: &str) -> AppResult<St
     let task = tasks.iter().find(|t| t.line as usize == start);
     let lines: Vec<&str> = content.split('\n').collect();
     let after = task
-        .and_then(|t| t.steps.last().map(|s| s.line as usize))
+        .and_then(|t| t.steps.last().map(|s| s.end as usize))
         .unwrap_or_else(|| note_end(&lines, start, indent));
     Ok(insert_after(
         content,
@@ -726,9 +757,17 @@ pub fn set_note(content: &str, line: u32, key: &str, text: &str) -> AppResult<St
     let (start, end, indent) = block_end(content, line, key)?;
     let mut lines: Vec<String> = content.split('\n').map(str::to_string).collect();
     let cr = lines[start].ends_with('\r');
+    // The notes of the steps are theirs: the task's note leaves them alone.
+    let step_notes: Vec<(usize, usize)> = parse("", content)
+        .iter()
+        .filter(|t| t.line as usize == start)
+        .flat_map(|t| t.steps.iter())
+        .map(|s| (s.line as usize + 1, s.end as usize))
+        .collect();
     let mut i = end;
     while i > start {
-        if is_note_line(&lines[i], indent) {
+        let of_a_step = step_notes.iter().any(|(a, b)| (*a..=*b).contains(&i));
+        if !of_a_step && is_note_line(&lines[i], indent) {
             lines.remove(i);
         }
         i -= 1;
@@ -751,6 +790,32 @@ pub fn set_note(content: &str, line: u32, key: &str, text: &str) -> AppResult<St
         lines.insert(start + 1 + k, l);
     }
     Ok(modernize(&lines.join("\n"), line))
+}
+
+/// Sets the note of a step: one line of plain text under the step, indented more than it. An
+/// empty text removes the note.
+pub fn set_step_note(content: &str, line: u32, key: &str, text: &str) -> AppResult<String> {
+    let tasks = parse("", content);
+    let step = tasks
+        .iter()
+        .flat_map(|t| t.steps.iter())
+        .find(|s| s.line == line && s.key == key)
+        .ok_or_else(conflict)?;
+    let mut lines: Vec<String> = content.split('\n').map(str::to_string).collect();
+    let at = step.line as usize;
+    let cr = lines[at].ends_with('\r');
+    let indent = indent_of(&lines[at]);
+    lines.drain(at + 1..=step.end as usize);
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if !text.is_empty() {
+        let escape = if MARKED_RE.is_match(&text) { "\\" } else { "" };
+        let mut new = format!("{}{escape}{text}", " ".repeat(indent + 2));
+        if cr {
+            new.push('\r');
+        }
+        lines.insert(at + 1, new);
+    }
+    Ok(lines.join("\n"))
 }
 
 /// Moves a task (with its note, steps and log) or a step one place up or down, past the task or
@@ -782,7 +847,7 @@ pub fn move_item(content: &str, line: u32, key: &str, up: bool) -> AppResult<Str
     {
         t.steps
             .iter()
-            .map(|s| (s.line as usize, s.line as usize, false))
+            .map(|s| (s.line as usize, s.end as usize, false))
             .collect()
     } else {
         return Err(conflict());
@@ -870,18 +935,19 @@ pub fn append_block(content: &str, block: &[String]) -> String {
 /// Removes a task, with its steps and log, from the note.
 pub fn delete(content: &str, line: u32, key: &str) -> AppResult<String> {
     let mut lines: Vec<&str> = content.split('\n').collect();
-    // A step is one line; a task goes with everything under it.
-    let is_step = parse("", content)
+    // A step goes with its note; a task goes with everything under it.
+    let step_end = parse("", content)
         .iter()
         .flat_map(|t| t.steps.iter())
-        .any(|s| s.line == line);
-    if is_step {
+        .find(|s| s.line == line)
+        .map(|s| s.end as usize);
+    if let Some(end) = step_end {
         let at = line as usize;
         let current = lines.get(at).ok_or_else(conflict)?;
         if line_key(current.trim_end_matches('\r')) != key {
             return Err(conflict());
         }
-        lines.remove(at);
+        lines.drain(at..=end);
         return Ok(lines.join("\n"));
     }
     let (start, end, _) = block_end(content, line, key)?;
@@ -1358,5 +1424,54 @@ mod tests {
             "{after}"
         );
         assert!(delete(NOTE, t.line, "000000000000").is_err());
+    }
+
+    #[test]
+    fn a_step_has_a_note_that_follows_it() {
+        let n = "- [ ] Move\n  About the task.\n  - [ ] Quotes\n    Waiting for B,\n    promised Thursday\n  - [ ] Date\n  - 2026-11-30 Called\n";
+        let t = &parse("n.md", n)[0];
+        assert_eq!(t.note, "About the task.");
+        assert_eq!(t.steps[0].note, "Waiting for B, promised Thursday");
+        assert_eq!(t.steps[1].note, "");
+        assert_eq!(t.log.len(), 1);
+
+        // Written as one line, changed, and removed again.
+        let date = &t.steps[1];
+        let with = set_step_note(n, date.line, &date.key, "  - the 14th\nworks ").unwrap();
+        assert!(with.contains("  - [ ] Date\n    \\- the 14th works\n  - 2026-11-30"));
+        assert_eq!(parse("n.md", &with)[0].steps[1].note, "- the 14th works");
+        let quotes = &t.steps[0];
+        let changed = set_step_note(n, quotes.line, &quotes.key, "B answered").unwrap();
+        assert!(changed.contains("  - [ ] Quotes\n    B answered\n  - [ ] Date"));
+        let gone = set_step_note(n, quotes.line, &quotes.key, "").unwrap();
+        assert!(gone.contains("  - [ ] Quotes\n  - [ ] Date"));
+        assert!(set_step_note(n, quotes.line, "000000000000", "x").is_err());
+
+        // The task's note leaves the notes of the steps alone.
+        let renoted = set_note(n, t.line, &t.key, "New words").unwrap();
+        let after = &parse("n.md", &renoted)[0];
+        assert_eq!(after.note, "New words");
+        assert_eq!(after.steps[0].note, "Waiting for B, promised Thursday");
+
+        // A new step comes after the last note, and a moved or deleted step takes its note.
+        let added = add_step(n, t.line, &t.key, "Pack").unwrap();
+        assert_eq!(parse("n.md", &added)[0].steps[0].note, t.steps[0].note);
+        let moved = move_item(n, quotes.line, &quotes.key, false).unwrap();
+        let steps = &parse("n.md", &moved)[0].steps;
+        assert_eq!(steps[1].text, "Quotes");
+        assert_eq!(steps[1].note, t.steps[0].note);
+        let deleted = delete(n, quotes.line, &quotes.key).unwrap();
+        assert!(!deleted.contains("promised"));
+    }
+
+    #[test]
+    fn a_new_step_goes_after_the_note_of_the_last_step() {
+        let n = "- [ ] Move\n  - [ ] Quotes\n    From B\n";
+        let t = &parse("n.md", n)[0];
+        let added = add_step(n, t.line, &t.key, "Date").unwrap();
+        assert_eq!(
+            added,
+            "- [ ] Move\n  - [ ] Quotes\n    From B\n  - [ ] Date\n"
+        );
     }
 }

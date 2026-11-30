@@ -31,6 +31,8 @@ import { Trail } from "@/components/Trail";
 import { ViewHeader } from "@/components/ViewHeader";
 import { AiAsk } from "@/components/AiAsk";
 import { NoteBox } from "./NoteBox";
+import { AddStepNote } from "./AddStepNote";
+import { StepNote } from "./StepNote";
 import { MarkdownField } from "@/features/editor/MarkdownField";
 import { LinkedNote } from "@/features/tasks/TaskNote";
 import { useAiBlocked } from "@/lib/useAiBlocked";
@@ -51,6 +53,8 @@ export function TaskPage() {
   const [step, setStep] = useState("");
   const [editTitle, setEditTitle] = useState(false);
   const [editStep, setEditStep] = useState<number | null>(null);
+  // The step (its place in the list) whose note is being written.
+  const [noting, setNoting] = useState<number | null>(null);
   const [log, setLog] = useState("");
   const [showMd, setShowMd] = useState(false);
   const from = useUiStore((s) => s.taskFrom);
@@ -101,7 +105,11 @@ export function TaskPage() {
   });
 
   return (
-    <section aria-label="Task" className="flex h-full min-h-0 flex-col bg-background">
+    <section
+      aria-label="Task"
+      data-note-path={task.path}
+      className="flex h-full min-h-0 flex-col bg-background"
+    >
       <ViewHeader
         title="Task"
         back={{
@@ -239,6 +247,7 @@ export function TaskPage() {
             <LinkedNote task={task} />
 
             <NoteBox
+              key={`${task.path}:${task.title}`}
               label="Note"
               value={task.note}
               placeholder="Anything to remember about this task"
@@ -273,81 +282,103 @@ export function TaskPage() {
               </div>
               <ul>
                 {task.steps.map((s, i) => (
-                  <li
-                    key={s.line}
-                    className="group flex items-center gap-3 py-1"
-                    onKeyDown={(e) => {
-                      moveKey(
-                        e,
-                        s.text,
-                        { up: i > 0, down: i < task.steps.length - 1 },
-                        () => store.move(task.path, s.line, s.key, true),
-                        () => store.move(task.path, s.line, s.key, false),
-                      );
-                    }}
-                  >
-                    <PlainButton
-                      type="button"
-                      role="checkbox"
-                      aria-checked={s.done}
-                      aria-label={`${s.done ? "Mark as not done" : "Mark as done"}: ${s.text}`}
-                      className={cn(
-                        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 border-muted-foreground bg-card focus-visible:ring-2 focus-visible:ring-ring",
-                        s.done && "border-primary bg-primary text-primary-foreground",
-                      )}
-                      onClick={() => {
-                        void store.setDone(task.path, s.line, s.key, !s.done);
+                  <li key={`${String(i)}:${s.text}`} className="flex flex-col gap-1 py-1">
+                    <div
+                      className="group flex items-center gap-3"
+                      onKeyDown={(e) => {
+                        moveKey(
+                          e,
+                          s.text,
+                          { up: i > 0, down: i < task.steps.length - 1 },
+                          () => store.move(task.path, s.line, s.key, true),
+                          () => store.move(task.path, s.line, s.key, false),
+                        );
                       }}
                     >
-                      {s.done && <Check className="size-3" aria-hidden />}
-                    </PlainButton>
-                    {editStep === s.line ? (
-                      <InlineEdit
-                        value={s.text}
-                        label={`Text of the step ${s.text}`}
-                        onSave={(v) => {
-                          setEditStep(null);
-                          void store.rename(task.path, s.line, s.key, v);
+                      <PlainButton
+                        type="button"
+                        role="checkbox"
+                        aria-checked={s.done}
+                        aria-label={`${s.done ? "Mark as not done" : "Mark as done"}: ${s.text}`}
+                        className={cn(
+                          "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 border-muted-foreground bg-card focus-visible:ring-2 focus-visible:ring-ring",
+                          s.done && "border-primary bg-primary text-primary-foreground",
+                        )}
+                        onClick={() => {
+                          void store.setDone(task.path, s.line, s.key, !s.done);
                         }}
-                        onCancel={() => {
-                          setEditStep(null);
-                        }}
-                      />
-                    ) : (
-                      <>
-                        <span
-                          className={cn(
-                            "min-w-0 text-sm",
-                            s.done && "text-muted-foreground",
-                            i === firstOpen && "font-semibold",
-                          )}
-                        >
-                          {s.text}
-                        </span>
-                        <RowActions
-                          what={`the step ${s.text}`}
-                          onEdit={() => {
-                            setEditStep(s.line);
+                      >
+                        {s.done && <Check className="size-3" aria-hidden />}
+                      </PlainButton>
+                      {editStep === s.line ? (
+                        <InlineEdit
+                          value={s.text}
+                          label={`Text of the step ${s.text}`}
+                          onSave={(v) => {
+                            setEditStep(null);
+                            void store.rename(task.path, s.line, s.key, v);
                           }}
-                          onDelete={() => {
-                            void store.removeStep(task, s);
+                          onCancel={() => {
+                            setEditStep(null);
                           }}
                         />
-                        <span className="flex-1" />
-                      </>
-                    )}
-                    {i === firstOpen && (
-                      <span className="rounded-full bg-accent px-2 text-xs text-accent-foreground">
-                        Next
-                      </span>
-                    )}
-                    <MoveButtons
-                      label={s.text}
-                      canUp={i > 0}
-                      canDown={i < task.steps.length - 1}
-                      onUp={() => store.move(task.path, s.line, s.key, true)}
-                      onDown={() => store.move(task.path, s.line, s.key, false)}
-                    />
+                      ) : (
+                        <>
+                          <span
+                            className={cn(
+                              "min-w-0 text-sm [overflow-wrap:anywhere]",
+                              s.done && "text-muted-foreground",
+                              i === firstOpen && "font-semibold",
+                            )}
+                          >
+                            {s.text}
+                          </span>
+                          <RowActions
+                            what={`the step ${s.text}`}
+                            onEdit={() => {
+                              setEditStep(s.line);
+                            }}
+                            onDelete={() => {
+                              void store.removeStep(task, s);
+                            }}
+                          />
+                          {s.note === "" && noting !== i && (
+                            <AddStepNote
+                              step={s.text}
+                              onClick={() => {
+                                setNoting(i);
+                              }}
+                            />
+                          )}
+                          <span className="flex-1" />
+                        </>
+                      )}
+                      {i === firstOpen && (
+                        <span className="rounded-full bg-accent px-2 text-xs text-accent-foreground">
+                          Next
+                        </span>
+                      )}
+                      <MoveButtons
+                        label={s.text}
+                        canUp={i > 0}
+                        canDown={i < task.steps.length - 1}
+                        onUp={() => store.move(task.path, s.line, s.key, true)}
+                        onDown={() => store.move(task.path, s.line, s.key, false)}
+                      />
+                    </div>
+                    <div className="ml-[30px] empty:hidden">
+                      <StepNote
+                        task={task}
+                        step={s}
+                        editing={noting === i}
+                        onEdit={() => {
+                          setNoting(i);
+                        }}
+                        onClose={() => {
+                          setNoting(null);
+                        }}
+                      />
+                    </div>
                   </li>
                 ))}
               </ul>

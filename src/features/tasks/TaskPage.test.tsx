@@ -40,8 +40,8 @@ const task = makeTask({
   status: "waiting",
   tags: ["acme"],
   steps: [
-    { line: 6, text: "Send the price list", done: true, key: "s1" },
-    { line: 7, text: "Ask Peter about a discount", done: false, key: "s2" },
+    { line: 6, text: "Send the price list", done: true, key: "s1", note: "" },
+    { line: 7, text: "Ask Peter about a discount", done: false, key: "s2", note: "" },
   ],
   log: [
     { line: 8, date: "2026-10-14", text: "Mette wants 40 users.", key: "l1" },

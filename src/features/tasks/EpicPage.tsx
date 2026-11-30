@@ -60,7 +60,11 @@ export function EpicPage() {
   const parts = openThenDone(group.tasks);
 
   return (
-    <section aria-label="Epic" className="flex h-full min-h-0 flex-col bg-background">
+    <section
+      aria-label="Epic"
+      data-note-path={group.path}
+      className="flex h-full min-h-0 flex-col bg-background"
+    >
       <ViewHeader title="Epic" back={back} afterTitle={<EpicTags path={group.path} inline />}>
         <Button
           size="sm"
@@ -140,6 +144,7 @@ export function EpicPage() {
 
           {group.native && (
             <NoteBox
+              key={group.path}
               label="Note"
               value={epic?.description ?? ""}
               placeholder="What is this epic about?"

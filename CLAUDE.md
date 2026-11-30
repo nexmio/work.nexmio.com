@@ -1,6 +1,6 @@
 # Nexmio Work (work.nexmio.com)
 
-Nexmio Work is a desktop app (Tauri 2, Rust backend, React 19 + TypeScript frontend) for plain Markdown pages in ordinary folders, with a local AI, Git history of every change, tasks and epics, ideas, meetings and a start page. It is the **purple** product in the Nexmio family. Version 1.0. The person who owns it does not write code: every change is made by Claude, from a brief, and must be easy to follow and to correct.
+Nexmio Work is a desktop app (Tauri 2, Rust backend, React 19 + TypeScript frontend) for plain Markdown pages in ordinary folders, with a local AI, Git history of every change, tasks and epics, ideas, meetings and a start page. It is the **purple** product in the Nexmio family. Version 1.1. The person who owns it does not write code: every change is made by Claude, from a brief, and must be easy to follow and to correct.
 
 ## Read first
 
@@ -69,7 +69,8 @@ The skills `/feature` and `/release` in `.claude/skills/` walk through these ste
 
 On request only. The full guide is `docs/RELEASING.md`; the rules in short:
 
-- **Two lines.** `main` is **Preview**: features and changes, versions that end in `.0` (0.26.0, 0.27.0). **Stable** ("Nexmio Work") is a Preview that the owner has made Stable.
+- **Two lines.** `main` is **Preview**. **Stable** ("Nexmio Work") is a Preview that the owner has made Stable.
+- **Version numbers** (`docs/RELEASING.md`): major for a big step or files that must be changed, minor for something new you can do, patch for fixes and small adjustments. A number is used once.
 - **Preview:** finish `CHANGELOG.md` (`## [X.Y.Z] - date`), `pnpm release:bump X.Y.Z`, commit and merge to `main`, `pnpm release:tag`. GitHub builds Nexmio Work Preview at once (Windows and Linux installers, and the Store package "Nexmio Work Preview", kept as a download of the run; nothing is sent to the Store for now, the package is uploaded by hand) and publishes a pre-release. Nothing waits in a run.
 - **Stable:** only when the owner asks for it by name: `pnpm release:stable vX.Y.Z` (the workflow Release Stable builds the same tag as "Nexmio Work", keeps its Store package as a download of the run and makes it the latest release).
 - **A bug in Stable** is never released from `main`. `pnpm release:hotfix X.Y.Z` makes `hotfix/X.Y.Z` from the Stable tag with only the fix (a patch version, its own changelog section); `pnpm release:tag` tags it (no Preview is built, the Store takes no older version); `pnpm release:stable vX.Y.Z` makes it Stable; the same fix is cherry-picked to `main` (`git cherry-pick -x`), and the hotfix branch is never merged.

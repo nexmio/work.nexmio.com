@@ -11,4 +11,8 @@ line: number, text: string, done: boolean,
 /**
  * A fingerprint of the line; an edit is refused when the line changed since it was read.
  */
-key: string, };
+key: string, 
+/**
+ * The step's own note, as one line (empty when it has none).
+ */
+note: string, };

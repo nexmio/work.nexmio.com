@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +11,7 @@ const blocked = vi.hoisted(() => ({ reason: null as string | null }));
 vi.mock("@/lib/useAiBlocked", () => ({ useAiBlocked: () => blocked.reason }));
 vi.mock("@/lib/wake", () => ({ wakeIfNeeded: () => Promise.resolve(null) }));
 
+import { MarkdownField } from "@/features/editor/MarkdownField";
 import { FieldAi } from "./FieldAi";
 
 function Form() {
@@ -104,5 +105,33 @@ describe("FieldAi", () => {
     expect(await screen.findByText(/No AI is set up/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Fix spelling and grammar/ })).toBeDisabled();
     expect(log.value).toBe("helo wrld");
+  });
+
+  it("works in a Markdown box, sends the box's page, and writes only what is accepted", async () => {
+    apiMock.aiInline.mockImplementation(
+      (_req: unknown, on: (e: { type: string; text?: string }) => void) => {
+        on({ type: "textDelta", text: "hello world" });
+        on({ type: "done" });
+        return Promise.resolve("task-3");
+      },
+    );
+    render(
+      <div data-note-path="Private/Plan.md">
+        <MarkdownField label="Note" value="helo wrld" />
+        <FieldAi />
+      </div>,
+    );
+    const note = screen.getByRole("textbox", { name: "Note" });
+    const user = userEvent.setup();
+    note.focus();
+    fireEvent.keyDown(note, { key: "k", ctrlKey: true });
+    await user.click(await screen.findByRole("button", { name: /Fix spelling and grammar/ }));
+    expect(apiMock.aiInline.mock.calls[0]?.[0]).toMatchObject({
+      text: "helo wrld",
+      notePath: "Private/Plan.md",
+    });
+    expect(note.textContent).toBe("helo wrld");
+    await user.click(await screen.findByRole("button", { name: /Accept/ }));
+    expect(note.textContent).toBe("hello world");
   });
 });

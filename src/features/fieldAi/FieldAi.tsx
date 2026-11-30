@@ -8,7 +8,8 @@ import {
 import { useAiBlocked } from "@/lib/useAiBlocked";
 import { formatShortcut } from "@/lib/shortcuts";
 import { useVaultStore } from "@/stores/vaultStore";
-import { aiField, fieldRange, replaceInField, type TextField } from "./fieldText";
+import { aiBox, boxPage, fieldRange, stillAt, type AiBox } from "./fieldText";
+import { useUiStore } from "@/stores/uiStore";
 import { PlainButton } from "@/components/ui/plain-button";
 
 /** The least text that is worth offering the AI for (a stray double click is not). */
@@ -21,9 +22,19 @@ const QUICK: { label: string; title: string; start: InlineStart }[] = [
 ];
 
 interface Open {
-  el: TextField;
+  box: AiBox;
+  /** The page the text is from: it decides which AI may read it. */
+  notePath: string | null;
   start?: InlineStart;
   selection: InlineSelection;
+}
+
+/**
+ * The page a box's text belongs to. A box on a screen that does not say counts as the open page,
+ * so a project marked Local AI only is never read as being outside it.
+ */
+function pageOf(box: AiBox): string | null {
+  return boxPage(box.el) ?? useVaultStore.getState().activePath;
 }
 
 /**
@@ -34,30 +45,31 @@ interface Open {
  */
 export function FieldAi() {
   const aiOff = useAiBlocked();
-  const [bar, setBar] = useState<{ el: TextField; x: number; y: number } | null>(null);
+  const [bar, setBar] = useState<{ box: AiBox; x: number; y: number } | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
 
   useEffect(() => {
     const show = (e: Event): void => {
-      const el = aiField(e.target);
+      const box = aiBox(e.target);
       if (openRef.current !== null) return;
-      if (el === null) {
+      if (box === null) {
         // A click outside the box puts the bar away, but not a click on the bar itself.
         if (!(e.target instanceof Element) || e.target.closest("[data-field-ai]") === null) {
           setBar(null);
         }
         return;
       }
-      const a = el.selectionStart ?? 0;
-      const b = el.selectionEnd ?? 0;
-      if (b - a < MIN_CHARS || el.value.slice(a, b).trim() === "") {
+      const now = box.read();
+      const a = now.selectionStart ?? 0;
+      const b = now.selectionEnd ?? 0;
+      if (b - a < MIN_CHARS || now.value.slice(a, b).trim() === "") {
         setBar(null);
         return;
       }
-      const r = el.getBoundingClientRect();
-      setBar({ el, x: r.left, y: r.top });
+      const r = box.el.getBoundingClientRect();
+      setBar({ box, x: r.left, y: r.top });
     };
     // A press on the bar itself must not remove it, or the click never reaches its button.
     const clear = (e: Event): void => {
@@ -68,20 +80,21 @@ export function FieldAi() {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k") {
         return;
       }
-      const el = aiField(e.target);
-      if (el === null) return;
+      const box = aiBox(e.target);
+      if (box === null) return;
       e.preventDefault();
       e.stopPropagation();
-      const range = fieldRange(el);
+      const range = fieldRange(box.read());
       if (range === null) return;
-      const r = el.getBoundingClientRect();
+      const r = box.el.getBoundingClientRect();
       setBar(null);
       setOpen({
-        el,
+        box,
+        notePath: pageOf(box),
         selection: {
           from: range.from,
           to: range.to,
-          text: el.value.slice(range.from, range.to),
+          text: box.read().value.slice(range.from, range.to),
           x: r.left,
           y: r.bottom - 24,
         },
@@ -103,15 +116,16 @@ export function FieldAi() {
 
   const choose = (start: InlineStart | undefined): void => {
     if (bar === null) return;
-    const range = fieldRange(bar.el);
+    const range = fieldRange(bar.box.read());
     if (range === null) return;
     setOpen({
-      el: bar.el,
+      box: bar.box,
+      notePath: pageOf(bar.box),
       start,
       selection: {
         from: range.from,
         to: range.to,
-        text: bar.el.value.slice(range.from, range.to),
+        text: bar.box.read().value.slice(range.from, range.to),
         x: bar.x,
         y: bar.y - 8,
       },
@@ -126,7 +140,7 @@ export function FieldAi() {
           role="toolbar"
           data-field-ai
           aria-label="AI commands for the selected text"
-          className="fixed z-[60] flex items-center gap-0.5 rounded-lg border bg-card p-0.5 shadow-lg"
+          className="pointer-events-auto fixed z-[60] flex items-center gap-0.5 rounded-lg border bg-card p-0.5 shadow-lg"
           style={{
             left: Math.max(8, Math.min(bar.x, window.innerWidth - 340)),
             top: Math.max(8, bar.y - 40),
@@ -171,16 +185,24 @@ export function FieldAi() {
         <InlineAiPopup
           selection={open.selection}
           start={open.start}
-          notePath={useVaultStore.getState().activePath}
+          notePath={open.notePath}
           allowFindTasks={false}
           aiOff={aiOff}
           onFindTasks={() => undefined}
           onAccept={(text) => {
-            replaceInField(open.el, open.selection.from, open.selection.to, text);
+            const { box, selection } = open;
+            const at = box.el.isConnected
+              ? stillAt(box.read().value, selection.from, selection.text)
+              : null;
+            if (at === null) {
+              useUiStore
+                .getState()
+                .toast("The text changed while the AI worked. Nothing was replaced.", "error");
+            } else box.replace(at, at + selection.text.length, text);
             setOpen(null);
           }}
           onClose={() => {
-            open.el.focus();
+            open.box.focus();
             setOpen(null);
           }}
         />

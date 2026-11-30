@@ -26,8 +26,8 @@ const task = makeTask({
   title: "Send the offer",
   status: "doing",
   steps: [
-    { line: 4, text: "Collect prices", done: true, key: "s1" },
-    { line: 5, text: "Write the offer", done: false, key: "s2" },
+    { line: 4, text: "Collect prices", done: true, key: "s1", note: "" },
+    { line: 5, text: "Write the offer", done: false, key: "s2", note: "" },
   ],
   log: [{ line: 6, date: "2026-10-28", text: "Called Acme", key: "l1" }],
 });

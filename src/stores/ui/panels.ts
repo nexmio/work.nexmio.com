@@ -31,6 +31,10 @@ export interface PanelsSlice {
   /** Where "open the note" came from, so the note can offer a way back to the task or epic. */
   /** Shows the tasks or the ideas: their own panel on the left and their page in the middle. */
   openArea: (area: "tasks" | "ideas" | "meetings" | "plans") => void;
+  /** The page of the Tasks area that was last in the middle (the list, an epic, a task…). */
+  lastTasksView: CenterView | null;
+  /** Shows that epic or task page again, after the person has been in another area. */
+  returnToTasks: (view: "epic" | "task") => void;
   /** Shows the start page in the middle (the left panel stays as it is). */
   openStart: () => void;
   focusChatNonce: number;
@@ -127,6 +131,11 @@ export const panelsSlice: StateCreator<UiState, [], [], PanelsSlice> = (set, get
   openArea: (area) => {
     // The ideas are cards in the middle: the list at the left would show the same thing twice.
     set({ leftTab: area, leftCollapsed: area === "ideas", centerView: area });
+  },
+  lastTasksView: null,
+  // The task page keeps the place it was first opened from, so Back still goes there.
+  returnToTasks: (view) => {
+    set({ leftTab: "tasks", centerView: view });
   },
   openStart: () => {
     set({ centerView: "start" });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeTask } from "@/test/taskFixtures";
 import { useTaskStore } from "./taskStore";
+import { openNavArea } from "@/lib/actions";
 import { useUiStore } from "./uiStore";
 
 describe("uiStore: the left panel follows the page in the middle", () => {
@@ -55,5 +56,38 @@ describe("uiStore: the left panel follows the page in the middle", () => {
     useUiStore.setState({ leftTab: "tasks", centerView: "task" });
     useUiStore.getState().setCenterView("notes");
     expect(useUiStore.getState().leftTab).toBe("files");
+  });
+});
+
+describe("Tasks shows what was left there", () => {
+  const task = makeTask();
+  beforeEach(() => {
+    useUiStore.setState({ centerView: "tasks", leftTab: "tasks", taskFrom: null });
+    useTaskStore.setState({ tasks: [task], looking: null });
+  });
+
+  it("brings the full page back after another area, with the same way back", () => {
+    useTaskStore.getState().open(task);
+    openNavArea("pages");
+    openNavArea("tasks");
+    expect(useUiStore.getState().centerView).toBe("task");
+    expect(useUiStore.getState().taskFrom).toBe("tasks");
+  });
+
+  it("shows the list on a second press, and when the task is gone", () => {
+    useTaskStore.getState().open(task);
+    openNavArea("tasks");
+    expect(useUiStore.getState().centerView).toBe("tasks");
+    useTaskStore.getState().open(task);
+    openNavArea("pages");
+    useTaskStore.setState({ tasks: [] });
+    openNavArea("tasks");
+    expect(useUiStore.getState().centerView).toBe("tasks");
+  });
+
+  it("closes the quick look when the task opens as a full page", () => {
+    useTaskStore.getState().look({ path: task.path, line: task.line, title: task.title });
+    useTaskStore.getState().open(task);
+    expect(useTaskStore.getState().looking).toBeNull();
   });
 });

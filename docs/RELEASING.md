@@ -11,6 +11,18 @@ Make as many Preview releases as you like. They are how you test on a Windows co
 
 **Pictures of the guide.** If a screen shown in the in-app help changed, run `pnpm help:shots`, look at the pictures and commit them.
 
+## Version numbers
+
+Versions are `X.Y.Z` (Semantic Versioning). Raise one number by one and set the numbers after it to 0; after 1.9.0 comes 1.10.0. The biggest change in a release decides, however many changes it has.
+
+| Raise         | When                                                                                  | Example       |
+| ------------- | ------------------------------------------------------------------------------------- | ------------- |
+| **X** (major) | A big step: much looks or works differently, or old files or settings must be changed | 1.4.2 → 2.0.0 |
+| **Y** (minor) | Something new you can do                                                              | 1.0.3 → 1.1.0 |
+| **Z** (patch) | Bug fixes and small adjustments of what is there, nothing new to learn                | 1.1.0 → 1.1.1 |
+
+A number is used once, by Preview or by a fix for Stable: `pnpm release:tag` stops when the tag exists, so take the next free one.
+
 ## A Preview release
 
 1. **Finish the changelog.** Rename `[Unreleased]` to `## [X.Y.Z] - <date>` in `CHANGELOG.md`. The top-level bullets under Added and Changed are the "What's new" in the app, on GitHub and in the Store. Write them for a person, not a developer.
@@ -28,7 +40,7 @@ The workflow stops before building anything if the tag is not `vX.Y.Z` or is not
 
 ## Fixing a bug in Stable while Preview moves on
 
-Stable and Preview are two lines. `main` is Preview: new features and changes, with versions that end in `.0` (0.26.0, 0.27.0). A fix for Stable is made on its own branch from the Stable tag, so it contains **only the fix** and none of the unfinished features, and has a patch number (0.25.1). The two never want the same number.
+Stable and Preview are two lines. `main` is Preview: new features, changes and fixes, with the version numbers above. A fix for Stable is made on its own branch from the Stable tag, so it contains **only the fix** and none of what is newer on `main`, and has a patch number. If `main` has already used the number, take the next free one.
 
 1. **Start the fix:** `pnpm release:hotfix 0.25.1`. It makes the branch `hotfix/0.25.1` from the newest Stable tag. (If the fix is already a commit on `main`, add its id: `pnpm release:hotfix 0.25.1 <commit>` brings it along.)
 2. **Fix the bug** on that branch. Add `## [0.25.1] - <date>` to `CHANGELOG.md` with one bullet, run `pnpm release:bump 0.25.1`, commit.

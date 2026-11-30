@@ -36,17 +36,12 @@ export function bumpDocs(text, version) {
 }
 
 /**
- * The rule for version numbers, so a fix for Stable and the next Preview never want the same one:
- * on `main` every version ends in .0 (0.26.0, 0.27.0); a fix for Stable is made on `hotfix/X.Y.Z`
- * and has a patch number above 0. Other branches have no rule. Returns a message, or null.
+ * The rule for version numbers (Semantic Versioning, see docs/RELEASING.md): `main` releases any
+ * version, a patch too; a fix for Stable is made on `hotfix/X.Y.Z` and has a patch number above 0.
+ * A number is used once (release:tag stops on a tag that exists). Returns a message, or null.
  */
 export function versionRuleError(branch, version) {
   const patch = Number(version.split(".")[2]);
-  if (branch === "main") {
-    return patch === 0
-      ? null
-      : "On main every version ends in .0 (0.26.0, 0.27.0). A patch number is for a fix to Stable, made on a hotfix branch (pnpm release:hotfix).";
-  }
   const m = /^hotfix\/(\d+\.\d+\.\d+)$/.exec(branch);
   if (m) {
     if (m[1] !== version) return `On ${branch} the version is ${m[1]}.`;

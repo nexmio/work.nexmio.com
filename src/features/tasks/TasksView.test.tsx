@@ -53,14 +53,14 @@ describe("TasksView: every epic in rows, and one epic with status dots", () => {
         line: 3,
         title: "Write the steps",
         made: "2026-10-19",
-        steps: [{ line: 4, text: "Draft it", done: true, key: "s1" }],
+        steps: [{ line: 4, text: "Draft it", done: true, key: "s1", note: "" }],
       }),
       makeTask({
         path: "Tasks/VPN guide.md",
         line: 6,
         key: "k6",
         title: "Test on Linux",
-        steps: [{ line: 7, text: "Boot it", done: false, key: "s2" }],
+        steps: [{ line: 7, text: "Boot it", done: false, key: "s2", note: "" }],
       }),
       makeTask({
         path: "Tasks/VPN guide.md",

@@ -8,6 +8,24 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- **A note on a step.** Press **Add note** on a step to write one line about it. It shows faded under the step, and a click changes it.
+
+### Changed
+
+- **Clean text while you write.** Bold, italic and struck-through text no longer shows `**`, `_` or `~~` on the line you are writing.
+- **Tasks remembers where you were.** Go to another area and back, and the task or epic page you left is shown again. Press **Tasks** once more for the list.
+
+### Fixed
+
+- **The AI works in notes.** Select text in the note of a task (or a log, meeting or idea box) to fix or rewrite it.
+- **The AI bar can be used in the quick look.** Its buttons no longer do nothing there.
+- **Local AI only holds in text boxes.** The AI in a task, epic, meeting or idea box now goes by the page the text belongs to, not the page last opened.
+- **Open as full page closes the quick look**, so it no longer comes back by itself.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
