@@ -218,7 +218,8 @@ export function InlineAiPopup({
       ref={box}
       role="dialog"
       aria-label="AI command"
-      className="fixed z-[70] w-[460px] max-w-[94vw] rounded-lg border bg-card p-2 shadow-xl"
+      data-field-ai
+      className="pointer-events-auto fixed z-[70] w-[460px] max-w-[94vw] rounded-lg border bg-card p-2 shadow-xl"
       style={{ left, top, maxHeight: room, overflowY: "auto" }}
     >
       {phase === "choose" && (

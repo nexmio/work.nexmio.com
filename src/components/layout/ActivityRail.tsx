@@ -109,7 +109,9 @@ export function ActivityRail() {
 
   const choose = (id: Area): void => {
     const ui = useUiStore.getState();
-    if (ui.leftTab === id && ui.centerView !== "start") {
+    // On a task or an epic page, Tasks again goes to the list instead of folding the panel.
+    const onTaskPage = id === "tasks" && (ui.centerView === "task" || ui.centerView === "epic");
+    if (ui.leftTab === id && ui.centerView !== "start" && !onTaskPage) {
       ui.toggleLeft();
       return;
     }

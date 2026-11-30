@@ -49,6 +49,7 @@ An area's own `CLAUDE.md` holds its working rules; they are not repeated here.
 - "Inspect element" only in debug mode (Settings → About).
 - Rarely used screens load when first opened (`React.lazy`; `LazyWhen` keeps a window once opened so it closes as before): Settings, Help, Export, Import, About, Recover deleted, the meeting screen, Projects (the plan views), Time and Look back. The first file went from 1,985 KB to 1,648 KB, and the start in the headless harness from 241 to 229 ms (median of 7).
 - Release builds keep `'unsafe-inline'` for styles (`dangerousDisableAssetCspModification: ["style-src"]`) because CodeMirror adds inline styles.
+- Tasks in the navigation (and Go, Ctrl/Cmd+3) from another area shows the task or epic page that was left; pressed on such a page it shows the list.
 
 ## Editor
 
@@ -66,6 +67,7 @@ An area's own `CLAUDE.md` holds its working rules; they are not repeated here.
 - Right-click on a selection shows Cut/Copy/Paste first, then one AI line, then Add as a task or idea.
 - Spelling help (`editor.aiSpelling`, off): marks `wrong => right` words as decorations only; the text never changes by itself.
 - Reading choices (line and letter spacing, font, follow line) are settings applied as CSS variables (`lib/reading.ts`).
+- The marks of bold, italic and struck-through text are hidden on every line, also the cursor's (headings, links and code show theirs there); `hiddenMarks.ts` keeps typing and deleting from leaving half a pair. Show Markdown shows everything.
 
 ## Pages and files
 
@@ -115,6 +117,7 @@ See `src/features/tasks/CLAUDE.md` for the file format and the area. Beyond it:
 - Tags on tasks are `#tag` in the line; an epic's tags are in its properties and count for its tasks.
 - TEMPORARY since 0.23: the move of old pins and `for:`/`after:` words into `meta.json` (`meta::migrate`, `MetaMigrationDialog`) is still in the code and should be removed.
 - Look back is read, never stored; a week is Monday to Sunday, this week ends today (`lib/lookBack.ts`).
+- A step has one note of one line: plain text under the step, indented more than it, so any Markdown editor reads it. It moves and goes with the step; the task's note never touches it.
 
 ## Ideas and capture
 
@@ -169,6 +172,7 @@ See `src/features/chat/CLAUDE.md`. Beyond it:
 - The AI has no name and is marked Beta; "AI can make mistakes" stands under every answer.
 - Rewrite keeps the meaning and is checked for lost numbers, links and tags (`lib/facts.ts`).
 - A status report gives the AI only Look back's list; with all projects and a cloud AI, Local AI only projects are left out.
+- The AI bar works in Markdown boxes too, and a text box counts as the page its screen names (`data-note-path`), else the open page, so Local AI only holds for text in boxes.
 
 ## Built-in AI
 
@@ -195,7 +199,8 @@ See `src/features/chat/CLAUDE.md`. Beyond it:
 ## Build and docs
 
 - Versions: `package.json` is the source; a test keeps the other places equal; builds show `+<commit>` and `.dirty`.
-- Two lines: `main` is Preview (`.0` versions); Stable is a Preview the owner makes Stable; a fix for Stable is a `hotfix/X.Y.Z` branch from the Stable tag, cherry-picked to `main` and never merged (`docs/RELEASING.md`).
+- Two lines: `main` is Preview; Stable is a Preview the owner makes Stable; a fix for Stable is a `hotfix/X.Y.Z` branch from the Stable tag, cherry-picked to `main` and never merged (`docs/RELEASING.md`).
+- Version numbers follow Semantic Versioning, with small adjustments of what is there counted as patch; `main` may release a patch (since 1.1), and a number is used once.
 - Store changes waiting to be entered by hand are listed in `docs/STORE-CHANGES.md`, and the owner is told at every release, so Partner Center does not fall behind the app (Store policy 10.1.1: metadata must be accurate).
 - The Store texts and "What's new" are made from `docs/STORE-LISTING.md` and `CHANGELOG.md`; the Store package is a full-trust MSIX built by `scripts/msix/Build-Msix.ps1`. It is kept as a download of the release run and uploaded in Partner Center by hand: the workflows no longer send it to the Store (switched off 0.29; the old submit script was removed in 0.30, it is in the git history).
 - No macOS build for now.

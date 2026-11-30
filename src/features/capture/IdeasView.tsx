@@ -91,7 +91,10 @@ function IdeaEditor({ idea }: { idea: Idea }) {
   const open = idea.status === null;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-6 py-6">
+    <div
+      data-note-path="Ideas.md"
+      className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-6 py-6"
+    >
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span>Written {idea.date === today ? "today" : shortDate(idea.date)}</span>
         {idea.status === "used" && (

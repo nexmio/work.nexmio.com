@@ -53,7 +53,7 @@ export interface MarkdownFieldProps {
 /**
  * A text box for text of more than one line (a note, a log line, the notes of a meeting). It is the
  * note editor in a small box: Markdown with live preview, lists, Tab and Shift+Tab, Ctrl/Cmd+B and
- * Ctrl/Cmd+I. A box for one line (a title, a task, a step) is `Input`, not this.
+ * Ctrl/Cmd+I. The AI bar for text boxes works in it (`FieldAi`). A box for one line (a title, a task, a step) is `Input`, not this.
  */
 export function MarkdownField({
   value,
@@ -179,6 +179,7 @@ export function MarkdownField({
   return (
     <div
       ref={host}
+      data-ai-field
       className={cn(
         "w-full min-w-0 rounded-md border border-input bg-transparent focus-within:ring-2 focus-within:ring-ring",
         className,

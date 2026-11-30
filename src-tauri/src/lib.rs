@@ -213,6 +213,7 @@ pub fn run() {
             commands::tasks::task_edit_log,
             commands::tasks::task_delete_log,
             commands::tasks::task_set_note,
+            commands::tasks::task_set_step_note,
             commands::tasks::epic_set_description,
             commands::tasks::epic_set_title,
             commands::tasks::epic_adopt,

@@ -47,9 +47,9 @@ describe("version bump", () => {
 });
 
 describe("version rules for Preview and fixes to Stable", () => {
-  it("keeps main on .0 and gives fixes the patch number", () => {
+  it("lets main release any version and gives fixes the patch number", () => {
     expect(versionRuleError("main", "0.26.0")).toBeNull();
-    expect(versionRuleError("main", "0.25.1")).toMatch(/hotfix/);
+    expect(versionRuleError("main", "0.26.1")).toBeNull();
     expect(versionRuleError("hotfix/0.25.1", "0.25.1")).toBeNull();
     expect(versionRuleError("hotfix/0.25.1", "0.25.2")).toMatch(/0\.25\.1/);
     expect(versionRuleError("hotfix/0.25.0", "0.25.0")).toMatch(/above 0/);

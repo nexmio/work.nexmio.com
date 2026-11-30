@@ -118,8 +118,8 @@ describe("one area at a time", () => {
   it("finds the next step to do", () => {
     const t = task({
       steps: [
-        { line: 1, text: "one", done: true, key: "a" },
-        { line: 2, text: "two", done: false, key: "b" },
+        { line: 1, text: "one", done: true, key: "a", note: "" },
+        { line: 2, text: "two", done: false, key: "b", note: "" },
       ],
     });
     expect(nextStep(t)).toEqual({ index: 1, text: "two" });

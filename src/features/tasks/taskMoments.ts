@@ -14,6 +14,7 @@ export function statusFacts(task: Task, stepsDone: number): string {
     `Task: ${task.title}`,
     task.status !== null ? `Status: ${task.status}` : "",
     task.steps.length > 0 ? `Steps: ${String(stepsDone)} of ${String(task.steps.length)} done` : "",
+    ...task.steps.filter((s) => s.note !== "").map((s) => `Step "${s.text}": ${s.note}`),
     task.note !== "" ? `Note: ${task.note}` : "",
     "Log (oldest first):",
     ...statusLogLines(task).map((l) => `${l.date} ${l.text}`),

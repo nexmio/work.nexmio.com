@@ -8,6 +8,8 @@ import { useTreeStore } from "@/stores/treeStore";
 import { reportError, useUiStore } from "@/stores/uiStore";
 import { currentFolder, useVaultStore } from "@/stores/vaultStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
+import { findTask, useTaskStore } from "@/stores/taskStore";
+import { isTasksView } from "@/stores/ui/types";
 
 /** Mod+S: write the buffer and commit the current note. */
 export async function saveActiveNote(): Promise<void> {
@@ -171,5 +173,25 @@ export function openNavArea(area: NavArea): void {
   else if (area === "pages") {
     ui.setLeftTab("files");
     ui.setCenterView("notes");
-  } else ui.openArea(area);
+  } else if (area === "tasks") openTasksArea();
+  else ui.openArea(area);
+}
+
+/**
+ * Tasks from another area shows what was left there: a task or an epic page that is still there.
+ * Tasks while in Tasks shows the list. (A task in the quick look stays open over the list.)
+ */
+function openTasksArea(): void {
+  const ui = useUiStore.getState();
+  const last = ui.lastTasksView;
+  if (!isTasksView(ui.centerView) && (last === "task" || last === "epic")) {
+    const { tasks, selected, epics, epicPath } = useTaskStore.getState();
+    const there =
+      last === "task" ? findTask(tasks, selected) !== null : epics.some((e) => e.path === epicPath);
+    if (there) {
+      ui.returnToTasks(last);
+      return;
+    }
+  }
+  ui.openArea("tasks");
 }

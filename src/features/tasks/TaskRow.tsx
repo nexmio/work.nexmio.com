@@ -26,6 +26,8 @@ import { formatDuration, taskMinutes } from "@/lib/timeLog";
 import { useTaskStore } from "@/stores/taskStore";
 import { useUiStore } from "@/stores/uiStore";
 import { PlainButton } from "@/components/ui/plain-button";
+import { AddStepNote } from "./AddStepNote";
+import { StepNote } from "./StepNote";
 import { StatusDot } from "./StatusDot";
 import { InlineInput } from "@/components/ui/inline-input";
 
@@ -117,6 +119,7 @@ export function TaskRow({
   const id = `${task.path}:${String(task.line)}`;
   const stepsOpen = useTaskStore((s) => s.openTasks[id] === true);
   const [step, setStep] = useState("");
+  const [noting, setNoting] = useState<number | null>(null);
   // What is open for change: the title of the task, or the step at that line.
   const [editing, setEditing] = useState<"title" | number | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -151,7 +154,7 @@ export function TaskRow({
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <li className="flex flex-col">
+        <li className="flex flex-col" data-note-path={task.path}>
           <div
             className={cn(
               "group flex gap-2 rounded-lg px-1 py-1.5 hover:bg-muted",
@@ -308,41 +311,64 @@ export function TaskRow({
           </div>
           {stepsOpen && (
             <ul aria-label={`Steps of ${task.title}`} className="mb-1 ml-12 flex flex-col gap-0.5">
-              {task.steps.map((s) => (
-                <li key={s.line} className="group flex items-center gap-2 py-0.5 text-sm">
-                  <Tick
-                    done={s.done}
-                    label={s.text}
-                    onToggle={() => {
-                      void setDone(task.path, s.line, s.key, !s.done);
-                    }}
-                  />
-                  {editing === s.line ? (
-                    <InlineEdit
-                      value={s.text}
-                      label={`Text of the step ${s.text}`}
-                      onSave={(t) => {
-                        setEditing(null);
-                        void useTaskStore.getState().rename(task.path, s.line, s.key, t);
-                      }}
-                      onCancel={() => {
-                        setEditing(null);
+              {task.steps.map((s, i) => (
+                <li key={`${String(i)}:${s.text}`} className="flex flex-col gap-0.5 py-0.5">
+                  <div className="group flex items-center gap-2 text-sm">
+                    <Tick
+                      done={s.done}
+                      label={s.text}
+                      onToggle={() => {
+                        void setDone(task.path, s.line, s.key, !s.done);
                       }}
                     />
-                  ) : (
-                    <>
-                      <span className={cn(s.done && "text-muted-foreground")}>{s.text}</span>
-                      <RowActions
-                        what={`the step ${s.text}`}
-                        onEdit={() => {
-                          setEditing(s.line);
+                    {editing === s.line ? (
+                      <InlineEdit
+                        value={s.text}
+                        label={`Text of the step ${s.text}`}
+                        onSave={(t) => {
+                          setEditing(null);
+                          void useTaskStore.getState().rename(task.path, s.line, s.key, t);
                         }}
-                        onDelete={() => {
-                          void useTaskStore.getState().removeStep(task, s);
+                        onCancel={() => {
+                          setEditing(null);
                         }}
                       />
-                    </>
-                  )}
+                    ) : (
+                      <>
+                        <span className={cn(s.done && "text-muted-foreground")}>{s.text}</span>
+                        <RowActions
+                          what={`the step ${s.text}`}
+                          onEdit={() => {
+                            setEditing(s.line);
+                          }}
+                          onDelete={() => {
+                            void useTaskStore.getState().removeStep(task, s);
+                          }}
+                        />
+                        {s.note === "" && noting !== i && (
+                          <AddStepNote
+                            step={s.text}
+                            onClick={() => {
+                              setNoting(i);
+                            }}
+                          />
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <div className="ml-6 empty:hidden">
+                    <StepNote
+                      task={task}
+                      step={s}
+                      editing={noting === i}
+                      onEdit={() => {
+                        setNoting(i);
+                      }}
+                      onClose={() => {
+                        setNoting(null);
+                      }}
+                    />
+                  </div>
                 </li>
               ))}
               <li>

@@ -270,7 +270,7 @@ export function TasksView() {
     const lists = statusGroups(tasksWithTag(g, epics, tagFilter));
     const open = lists.working.length + lists.next.length + lists.waiting.length;
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+      <div data-note-path={g.path} className="mx-auto flex w-full max-w-3xl flex-col gap-5">
         <PlanOfEpic from={g.source === null ? null : resolver.resolve(g.source)} />
         {open === 0 && g.tasks.length > 0 && (
           <p className="rounded-xl border bg-card p-4 text-base">
@@ -387,7 +387,12 @@ export function TasksView() {
               <b>Make an epic</b> to list one with your epics.
             </p>
             {loose.map((g) => (
-              <section key={g.path} aria-label={g.title} className="flex flex-col gap-1">
+              <section
+                key={g.path}
+                aria-label={g.title}
+                data-note-path={g.path}
+                className="flex flex-col gap-1"
+              >
                 <div className="flex items-center gap-2 px-1">
                   <h3 className="section-label flex-1">{g.title}</h3>
                   <Button

@@ -108,6 +108,22 @@ describe("ActivityRail", () => {
     expect(screen.getByRole("tab", { name: "Tasks" })).toHaveAttribute("aria-selected", "true");
   });
 
+  it("brings the task page back from another area, and a second press shows the list", async () => {
+    const task = makeTask();
+    useTaskStore.setState({ tasks: [task] });
+    render(<ActivityRail />);
+    act(() => {
+      useTaskStore.getState().open(task);
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Pages" }));
+    await user.click(screen.getByRole("tab", { name: "Tasks" }));
+    expect(useUiStore.getState().centerView).toBe("task");
+    await user.click(screen.getByRole("tab", { name: "Tasks" }));
+    expect(useUiStore.getState().centerView).toBe("tasks");
+    expect(useUiStore.getState().leftCollapsed).toBe(false);
+  });
+
   it("hides the panel when its own icon is pressed and shows it again", async () => {
     render(<ActivityRail />);
     const user = userEvent.setup();

@@ -9,6 +9,8 @@ import { shortDate, todayIso, chosenStatus, STATUS_CHOICES } from "@/lib/taskLog
 import { cn } from "@/lib/utils";
 import { findTask, useTaskStore } from "@/stores/taskStore";
 import { useTimerStore } from "@/stores/timerStore";
+import { AddStepNote } from "./AddStepNote";
+import { StepNote } from "./StepNote";
 import { MoveToEpic } from "./MoveToEpic";
 import { TaskTags } from "./TaskTags";
 import { WaitingFor } from "./WaitingFor";
@@ -23,6 +25,7 @@ export function TaskDetail() {
   const selected = useTaskStore((s) => s.selected);
   const task = findTask(tasks, selected);
   const [step, setStep] = useState("");
+  const [noting, setNoting] = useState<number | null>(null);
   const [log, setLog] = useState("");
 
   if (task === null) {
@@ -38,7 +41,10 @@ export function TaskDetail() {
   const firstOpen = task.steps.findIndex((s) => !s.done);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-auto p-4 text-sm">
+    <div
+      data-note-path={task.path}
+      className="flex h-full min-h-0 flex-col gap-3 overflow-auto p-4 text-sm"
+    >
       <div className="flex items-start gap-2">
         <PlainButton
           type="button"
@@ -88,25 +94,52 @@ export function TaskDetail() {
             ` · ${String(task.steps.filter((s) => s.done).length)} of ${String(task.steps.length)}`}
         </h4>
         {task.steps.map((s, i) => (
-          <label key={s.line} className="flex items-center gap-2 leading-relaxed">
-            <Checkbox
-              checked={s.done}
-              aria-label={`${s.done ? "Mark as not done" : "Mark as done"}: ${s.text}`}
-              onChange={() => {
-                void store.setDone(task.path, s.line, s.key, !s.done);
-              }}
-            />
-            <span
-              className={cn(i === firstOpen ? "font-semibold" : s.done && "text-muted-foreground")}
-            >
-              {s.text}
-            </span>
-            {i === firstOpen && (
-              <span className="ml-auto rounded-full bg-accent px-2 text-xs text-accent-foreground">
-                Next
-              </span>
-            )}
-          </label>
+          <div key={`${String(i)}:${s.text}`} className="flex flex-col gap-1">
+            <div className="group flex items-center gap-2">
+              <label className="flex min-w-0 items-center gap-2 leading-relaxed">
+                <Checkbox
+                  checked={s.done}
+                  aria-label={`${s.done ? "Mark as not done" : "Mark as done"}: ${s.text}`}
+                  onChange={() => {
+                    void store.setDone(task.path, s.line, s.key, !s.done);
+                  }}
+                />
+                <span
+                  className={cn(
+                    i === firstOpen ? "font-semibold" : s.done && "text-muted-foreground",
+                  )}
+                >
+                  {s.text}
+                </span>
+              </label>
+              {s.note === "" && noting !== i && (
+                <AddStepNote
+                  step={s.text}
+                  onClick={() => {
+                    setNoting(i);
+                  }}
+                />
+              )}
+              {i === firstOpen && (
+                <span className="ml-auto rounded-full bg-accent px-2 text-xs text-accent-foreground">
+                  Next
+                </span>
+              )}
+            </div>
+            <div className="ml-6 empty:hidden">
+              <StepNote
+                task={task}
+                step={s}
+                editing={noting === i}
+                onEdit={() => {
+                  setNoting(i);
+                }}
+                onClose={() => {
+                  setNoting(null);
+                }}
+              />
+            </div>
+          </div>
         ))}
         <form
           onSubmit={(e) => {

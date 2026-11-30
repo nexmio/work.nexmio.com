@@ -16,7 +16,6 @@ export function NoteBox({ label, hint, value, placeholder, onSave }: Props) {
     <section aria-label={label} className="flex flex-col gap-1.5">
       <h3 className="section-label">{label}</h3>
       <MarkdownField
-        key={value}
         label={label}
         value={value}
         rows={value === "" ? 2 : Math.min(10, value.split("\n").length + 1)}

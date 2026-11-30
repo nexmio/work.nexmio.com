@@ -11,11 +11,15 @@
 
 ![The quick look at a task](img/quick-look.png)
 
+5. To say more about a step, hold the mouse over it and press **Add note**.
+
 <!-- more -->
 
 ## Tasks and epics
 
 A task in Nexmio Work is an ordinary line in an ordinary page: `- [ ] Renew the licence`. Nexmio Work reads these lines in **every** page, but only a page with the tag `epic` is an epic (**New epic** adds it for you). Loose tasks wait under **Loose tasks** (press **Make an epic** to list one), so a checklist in an ordinary page does not become an epic by accident. The agenda of a meeting note is not tasks. Press **Tasks** in the navigation at the left, or **Ctrl/Cmd+Shift+T**. The pages stay yours: without Nexmio Work the lines are still a checklist in any Markdown editor.
+
+Go to another area and back with **Tasks**, and you see the task or epic page you left. Press **Tasks** once more for the list.
 
 ### Epics
 
@@ -37,8 +41,9 @@ There are no due dates, no Today and no Later: a task is there to keep track of 
 
 **Open as full page** in the quick look shows the whole task. On the left is what you write (the page, the steps and what has happened); the card on the right has the **status** (To do, Working on or Waiting), the day it was **made**, and buttons to its epic and its page. When the status is **Waiting**, the card also asks who or what the task **waits for** (a few words, shown in the lists), and lets you pick a **task** it waits for: it says **Ready** when that task is done. The way back at the top goes to its epic.
 
-- **Page** is a few lines about the task that are not part of the log: what it is about, who to ask. It is saved when you leave the box. An epic has a page too.
+- **Note** is a few lines about the task that are not part of the log: what it is about, who to ask. It is saved when you leave the box. An epic has a note too.
 - **Steps** are small tasks under the task. The next step is marked. Click a step's text to change it (Enter saves, Esc puts it back), and use the arrows to move it. Press **Break it down** and the AI suggests steps; you choose which ones stay, and nothing is written until you press Add. It needs a local AI that is running.
+- **A note on a step** is one line under it, shown faded: what you wait for, who answered. Hold the mouse over the step (or Tab to it) and press **Add note**; press the note to change it. **Enter** saves, **Esc** goes back, and an empty line removes it. It moves with the step.
 - **What has happened** is a log. Write a line and it gets today's date. A change of status is written there too. It reads as a timeline. Hold the mouse over a line: the **pencil** changes its text and date, the **bin** deletes it (History of the page still has it). **Write a status line from the log** asks the AI for one line about where the task stands, from the log, the steps and the page.
 - Click the **title** to rename the task. **Show Markdown** shows its lines as written. In the card, **Epic: …** opens its epic and **Open the page** opens the page the task is written in.
 
@@ -49,11 +54,12 @@ There are no due dates, no Today and no Later: a task is there to keep track of 
   Only for the Acme office.
   - [x] Send the price list
   - [ ] Ask Peter about a discount
+    Peter is back on Monday.
   - 2026-10-14 Mette wants 40 users.
   - 2026-10-16 Waiting for Peter.
 ```
 
-Under a task, indented: plain text is its **page**, checklist lines are its **steps**, and list items that start with a date are **what has happened**. Each is on its own line in any Markdown editor. `status:` is a plain word you can type yourself; what a waiting task waits for, and the task it waits for, are not in the page: Nexmio Work keeps them in its own file, `.vault/meta.json`, so the line stays clean; `made:` is written by Nexmio Work when it makes a task (a task you write by hand simply has no date). Older files with `>` lines for the page and the log, or words like `due:`, still work: Nexmio Work reads them and leaves them as they are. If you change a task in the page while the list is open, press the Tasks icon again to read the list again.
+Under a task, indented: plain text is its **note** (indented further under a step, it is that step's note), checklist lines are its **steps**, and list items that start with a date are **what has happened**. Each is on its own line in any Markdown editor. `status:` is a plain word you can type yourself; what a waiting task waits for, and the task it waits for, are not in the page: Nexmio Work keeps them in its own file, `.vault/meta.json`, so the line stays clean; `made:` is written by Nexmio Work when it makes a task (a task you write by hand simply has no date). Older files with `>` lines for the page and the log, or words like `due:`, still work: Nexmio Work reads them and leaves them as they are. If you change a task in the page while the list is open, press the Tasks icon again to read the list again.
 
 ### Find tasks in a page
 

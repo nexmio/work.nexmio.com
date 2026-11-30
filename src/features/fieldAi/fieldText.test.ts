@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { aiField, fieldRange, replaceInField } from "./fieldText";
+import { aiField, boxPage, fieldRange, replaceInField, stillAt } from "./fieldText";
 
 function mount(html: string): HTMLElement {
   document.body.innerHTML = html;
@@ -59,5 +59,20 @@ describe("replaceInField", () => {
     expect(heard).toBe("hello world");
     replaceInField(el, 6, 11, "there");
     expect(el.value).toBe("hello there");
+  });
+});
+
+describe("stillAt and boxPage", () => {
+  it("finds the text again when it has moved, and not when it is gone", () => {
+    expect(stillAt("helo wrld", 0, "helo")).toBe(0);
+    expect(stillAt("A helo wrld", 0, "helo")).toBe(2);
+    expect(stillAt("something else", 0, "helo")).toBeNull();
+  });
+
+  it("is the page the screen around the box names", () => {
+    mount(`<div data-note-path="A/B.md"><input id="a" /></div><input id="b" />`);
+    const get = (id: string): Element => document.getElementById(id) as Element;
+    expect(boxPage(get("a"))).toBe("A/B.md");
+    expect(boxPage(get("b"))).toBeNull();
   });
 });

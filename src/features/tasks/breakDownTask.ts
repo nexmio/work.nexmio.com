@@ -29,7 +29,9 @@ export async function taskContext(asked: Task): Promise<string> {
   const t = fresh(asked);
   const have =
     t.steps.length > 0
-      ? `\nSteps already there:\n${t.steps.map((s) => `- ${s.text}`).join("\n")}`
+      ? `\nSteps already there:\n${t.steps
+          .map((s) => `- ${s.text}${s.note === "" ? "" : ` (${s.note})`}`)
+          .join("\n")}`
       : "";
   let note = "";
   try {

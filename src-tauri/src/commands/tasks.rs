@@ -526,6 +526,21 @@ pub async fn task_set_note(
     Ok(list)
 }
 
+/// Sets the note of a step (empty text removes it). `line` and `key` are the step's.
+#[tauri::command]
+pub async fn task_set_step_note(
+    state: State<'_, AppState>,
+    path: String,
+    line: u32,
+    key: String,
+    text: String,
+) -> Result<Vec<Task>, AppError> {
+    let v = state.current_vault()?;
+    let list = edit_note(&v, &path, |c| tasks::set_step_note(c, line, &key, &text))?;
+    trace_worked(&state, &v, &list, line);
+    Ok(list)
+}
+
 /// Sets the description of an epic task: the text under its heading.
 #[tauri::command]
 pub async fn epic_set_description(

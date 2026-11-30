@@ -193,6 +193,7 @@ export function MeetingFocus() {
       role="dialog"
       aria-modal
       aria-label="Meeting"
+      data-note-path={path}
       className="fixed inset-0 z-50 flex flex-col bg-background"
     >
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b bg-card px-6 py-3">

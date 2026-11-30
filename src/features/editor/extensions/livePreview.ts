@@ -14,6 +14,7 @@ import { imageSrc, ImageWidget } from "./images";
 import { MermaidWidget, mermaidSource } from "./mermaidWidget";
 import { TableWidget } from "./tableWidget";
 import { previewConfig } from "./previewConfig";
+import { hiddenMarkEditing, markPairs } from "./hiddenMarks";
 import { findTags, tagDecorations } from "./tags";
 import { findWikiLinks, wikiLinkDecorations } from "./wikiLinks";
 
@@ -228,7 +229,8 @@ export function buildDecorations(state: EditorState): DecorationSet {
           return;
         case "EmphasisMark":
         case "StrikethroughMark":
-          if (!lineActive(node.from, node.to)) addHide(node.from, node.to);
+          // Hidden on every line: bold text just looks bold (see `hiddenMarks.ts`).
+          addHide(node.from, node.to);
           return;
         case "InlineCode":
           codeRanges.push([node.from, node.to]);
@@ -409,6 +411,17 @@ const previewField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
+/** The cursor steps over the hidden marks instead of into them. */
+const markAtoms = EditorView.atomicRanges.of((view) =>
+  Decoration.set(
+    markPairs(view.state).flatMap((p) => [
+      hide.range(p.open.from, p.open.to),
+      hide.range(p.close.from, p.close.to),
+    ]),
+    true,
+  ),
+);
+
 /** Click handling for wiki-links, tags and Markdown links. */
 const previewClicks = EditorView.domEventHandlers({
   mousedown(event, view) {
@@ -451,7 +464,6 @@ const previewClicks = EditorView.domEventHandlers({
 
 /** The complete live-preview extension (decorations, click handling, styling hooks). */
 export function livePreview({ untilFocused = false }: { untilFocused?: boolean } = {}): Extension {
-  return untilFocused
-    ? [focusField, focusEffect, previewField, previewClicks]
-    : [previewField, previewClicks];
+  const all = [previewField, previewClicks, markAtoms, hiddenMarkEditing];
+  return untilFocused ? [focusField, focusEffect, ...all] : all;
 }

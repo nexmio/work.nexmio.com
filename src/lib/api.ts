@@ -273,6 +273,8 @@ export const api = {
     call<Task[]>("task_delete_log", { path, line, key }),
   taskSetNote: (path: string, line: number, key: string, text: string) =>
     call<Task[]>("task_set_note", { path, line, key, text }),
+  taskSetStepNote: (path: string, line: number, key: string, text: string) =>
+    call<Task[]>("task_set_step_note", { path, line, key, text }),
   epicSetDescription: (path: string, text: string) =>
     call<Epic>("epic_set_description", { path, text }),
   epicSetTitle: (path: string, title: string) => call<Epic>("epic_set_title", { path, title }),

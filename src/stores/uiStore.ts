@@ -5,6 +5,7 @@ import { noticesSlice } from "./ui/notices";
 import { panelsSlice } from "./ui/panels";
 import { prefsSlice } from "./ui/prefs";
 import type { UiState } from "./ui/state";
+import { isTasksView } from "./ui/types";
 
 export {
   isTasksView,
@@ -51,3 +52,10 @@ export function reportError(e: unknown): void {
   }
   useUiStore.getState().toast(err.message, "error");
 }
+
+// Which page of the Tasks area was shown last, however it was reached or left.
+useUiStore.subscribe((s, before) => {
+  if (s.centerView !== before.centerView && isTasksView(s.centerView)) {
+    useUiStore.setState({ lastTasksView: s.centerView });
+  }
+});

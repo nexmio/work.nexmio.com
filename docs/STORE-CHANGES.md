@@ -17,4 +17,4 @@ The new texts are in the artifact `release-texts` of the release run, and in [ST
 | Screenshots, all new in 1.0.0 (ten, in the order in STORE-LISTING.md)                 | `docs/screenshots/`, order in STORE-LISTING.md, "Files" | [ ]     | [ ]    |
 | Product features (the Focus view is gone)                                             | store/store-fields.json, `features`                     | [ ]     | [ ]    |
 | Description again, 1.0.0 (new tasks, only the AI is beta)                             | STORE-LISTING.md, "Description"                         | [ ]     | [ ]    |
-| What's new and the package 1.0.0                                                      | the release run (`release-texts`, the msix download)    | [ ]     | [ ]    |
+| What's new and the package 1.1.0 (replaces 1.0.0)                                     | the release run (`release-texts`, the msix download)    | [ ]     | [ ]    |

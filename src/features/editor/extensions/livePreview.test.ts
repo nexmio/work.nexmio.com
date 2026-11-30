@@ -64,10 +64,10 @@ describe("live preview", () => {
     expect(f.hidden).not.toContain("# ");
   });
 
-  it("shows markers on the line that has the cursor", () => {
+  it("shows markers on the line that has the cursor, but never those of bold and italic", () => {
     const f = inspect(makeState(doc, line3 + 3));
-    expect(f.hidden).not.toContain("**");
-    expect(f.hidden).not.toContain("_");
+    expect(f.hidden).toContain("**");
+    expect(f.hidden).toContain("_");
     // ...and hides the heading marker now that the cursor left that line.
     expect(f.hidden).toContain("# ");
   });
@@ -85,7 +85,7 @@ describe("live preview", () => {
     }).state;
     const f = inspect(state);
     expect(f.hidden).not.toContain("# ");
-    expect(f.hidden).not.toContain("**");
+    expect(f.hidden).toContain("**");
     expect(f.hidden).toContain("[");
   });
 

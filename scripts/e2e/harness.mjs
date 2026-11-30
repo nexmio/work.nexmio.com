@@ -170,10 +170,14 @@ export async function launch({
           const steps = [],
             logs = [];
           let j = i + 1;
-          while (j < lines.length && /^  - /.test(lines[j])) {
+          while (j < lines.length && /^  (- |  [^\s-])/.test(lines[j])) {
+            // Text indented under a step is the step's note.
+            const n = /^    ([^\s-].*)$/.exec(lines[j]);
+            if (n && steps.length > 0) steps[steps.length - 1].note = n[1];
             const s = /^  - \[( |x)\] (.*)$/.exec(lines[j]);
             const g = /^  - (\d{4}-\d{2}-\d{2}) (.*)$/.exec(lines[j]);
-            if (s) steps.push({ line: j, text: s[2], done: s[1] === "x", key: p + ":" + j });
+            if (s)
+              steps.push({ line: j, text: s[2], done: s[1] === "x", key: p + ":" + j, note: "" });
             else if (g) logs.push({ line: j, date: g[1], text: g[2], key: p + ":" + j });
             j++;
           }

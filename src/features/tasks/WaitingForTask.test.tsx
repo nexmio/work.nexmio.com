@@ -32,8 +32,8 @@ const testSetup = makeTask({
   key: "k-test",
   title: "Prepare the test environment",
   steps: [
-    { line: 5, text: "Install", done: true, key: "s1" },
-    { line: 6, text: "Configure", done: false, key: "s2" },
+    { line: 5, text: "Install", done: true, key: "s1", note: "" },
+    { line: 6, text: "Configure", done: false, key: "s2", note: "" },
   ],
 });
 

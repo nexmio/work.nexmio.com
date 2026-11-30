@@ -49,6 +49,18 @@ export function QuickLook({ order }: { order: readonly Task[] }) {
         aria-label="Quick look"
         className="bottom-4 left-auto right-4 top-4 h-auto max-h-none w-[440px] max-w-[92vw] translate-x-0 translate-y-0 gap-0 overflow-hidden p-0"
         onKeyDown={onKeyDown}
+        onInteractOutside={(e) => {
+          // The AI bar and its menu belong to a box in here, so using them keeps it open.
+          if (e.target instanceof Element && e.target.closest("[data-field-ai]") !== null) {
+            e.preventDefault();
+          }
+        }}
+        onEscapeKeyDown={(e) => {
+          // A box that uses Esc itself (a step's note) keeps the quick look open.
+          if (e.target instanceof Element && e.target.closest("[data-own-escape]") !== null) {
+            e.preventDefault();
+          }
+        }}
       >
         <DialogTitle className="sr-only">{task?.title ?? "Task"}</DialogTitle>
         <DialogDescription className="sr-only">
