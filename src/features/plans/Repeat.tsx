@@ -27,6 +27,7 @@ function strip(node: PlanNode): PlanNode {
 
 export function Repeat({ path }: { path: NodePath }) {
   const nodes = usePlanStore((s) => s.nodes);
+  const planPath = usePlanStore((s) => s.path);
   const node = nodeAt(nodes, path);
   const plain = plainAt(path);
   const steps = (node?.children ?? []).map(strip);
@@ -107,7 +108,10 @@ export function Repeat({ path }: { path: NodePath }) {
         </>
       }
     >
-      <div className="flex max-h-[60vh] flex-col gap-3 overflow-auto pr-1">
+      <div
+        data-note-path={planPath ?? undefined}
+        className="flex max-h-[60vh] flex-col gap-3 overflow-auto pr-1"
+      >
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           For these (one name on each line)
           <Textarea

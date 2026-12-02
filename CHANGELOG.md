@@ -8,6 +8,13 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
+### Changed
+
+- **Local AI only holds in projects too.** The AI in a note on a part and in the project's own text now goes by the project it belongs to.
+- **The AI bar works in pop-up windows.** Its buttons no longer close the window, for example in New task.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
@@ -68,7 +75,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - **A project keeps new pages in `Pages`** (before: `Notes`). Pages you already have stay where they are until you move them with **Move to the new folder structure**.
 - **Newest pages in a project's Overview** also shows pages with the project's tag, so a page you move out of the project's folder is still there.
 
-### Fixed
+### Changed
 
 - **A version is saved for everything you accept from the AI.** Ticked parts, steps, tasks and meeting items are in History at once, with the version from before them.
 - **Ctrl/Cmd+Z takes back an AI change** that you accepted in the queue for a page that is open.
@@ -167,7 +174,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - The Dark theme has new colours: surfaces with a little blue-violet colour, clearer steps between the page, panels and cards, and visible borders. It is calmer to look at, and purple is kept for buttons and marks.
 - Right-clicking an empty place no longer shows a menu with only "Inspect element". A new **Debug mode** (Settings → About) adds "Inspect element" to every right-click menu; it is off by default.
 
-### Fixed
+### Changed
 
 - Opening a task or an epic from somewhere else (a plan, the start page, a search, a page) now brings the Tasks list to the left, so the left panel and the page in the middle always belong together. The same goes for a meeting, an idea and a plan.
 - A Foundry Local model that cannot call tools no longer ends the chat with the error "structured tool calling requires model-published … tool markers": Nexmio Work asks again without tools and the chat answers as plain text.
@@ -203,7 +210,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - **The AI answer shows only the new text.** What it was before is behind **Show the original**.
 - **The page "AI can make mistakes" has its own line** in the AI box, so it can be read.
 
-### Fixed
+### Changed
 
 - **Foundry Local on AMD:** when one hardware part (for example the AMD graphics card) cannot be set up but others can, Nexmio Work goes on with the ones that work instead of stopping with an error.
 
@@ -260,7 +267,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - **The task list is faster in big vaults.** Nexmio Work remembers what each note's tasks were and reads a note again only when it has changed (about six times faster on 2000 notes), and many screens asking for the list at once share one read.
 - Diagrams are drawn with a newer Mermaid that fixes known security faults.
 
-### Fixed
+### Changed
 
 - **Focus:** a log entry's text now lines up with its date.
 - **The start page** no longer shows list marks (`-`, `1.`, `[ ]`) from the note in "Continue".
@@ -425,7 +432,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - **A calmer, more consistent look:** no "Back to notes" buttons, panels that follow what is on screen, one name for each thing, and a layout that fits a narrow window.
 - **Names Windows cannot keep are refused** when you make or rename a folder, note or project (a dot at the end, `CON`, `NUL`, and the characters `\ / : * ? " < > |`).
 
-### Fixed
+### Changed
 
 - Thinking out loud and lead-ins like "Revised text:" are removed from the AI's answers.
 - An answer that would delete the text is never offered as a replacement.
@@ -467,7 +474,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - **The chat is only a chat.** It reads and searches your notes but can no longer change them, and opens as a window (Ctrl/Cmd+L) instead of a column.
 - **The menus are File, Go and Help**, and every menu, panel and page has one look.
 
-### Fixed
+### Changed
 
 - Pictures survive moving a note, and tabs with the same name show their folder.
 - The start screen is a small window of its own, and the app opens at the size and place it had.
@@ -518,7 +525,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 - **Pictures are listed in the Images tab only,** not in the file tree.
 - **Settings → Built-in AI explains the download** before you press the button.
 
-### Fixed
+### Changed
 
 - Links did nothing in the Linux AppImage; Nexmio Work now opens them itself.
 - Sorting a big folder (for example a OneNote import) no longer goes in circles.
