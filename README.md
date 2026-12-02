@@ -22,7 +22,7 @@ There is nothing to assemble: no plugins to find, install or keep in step with e
 
 Nexmio Work comes in two editions, and every new version goes to both. **Nexmio Work Preview** gets each version first, and **Nexmio Work** gets the ones the owner has made Stable.
 
-- **Nexmio Work:** The calm version: tested, and updated less often.
+- **Nexmio Work:** The stable version: tested, and updated less often.
 - **Nexmio Work Preview:** The newest features, as they are built. It changes often.
 
 It can be installed next to Nexmio Work, and your pages are plain files in both. Preview has its own settings folder, which it fills with a copy of the Nexmio Work settings the first time it starts. Vault formats only ever grow (new properties, never a changed old one), so both editions read the same vault. How a release is made is in [docs/RELEASING.md](docs/RELEASING.md). Bugs and ideas are welcome: see [SUPPORT.md](SUPPORT.md), or use **Help → Report a bug…** in the app.
