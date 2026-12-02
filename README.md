@@ -200,6 +200,10 @@ Step-by-step instructions for Linux and Windows are in [docs/START-GUIDE.md](doc
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
 - [CLAUDE.md](CLAUDE.md): how the app is built and changed; [docs/history/SPEC-v1.md](docs/history/SPEC-v1.md): the original v1 specification, with later changes in docs/history/DECISIONS-2026.md
 
+## Support the work
+
+Nexmio Work is built in my own time and is free. If it is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/jkielsgaard).
+
 ## Licence and your own version
 
 Nexmio Work is free to use and change (Apache-2.0 with the Commons Clause). It may not be sold. You may use it privately and in a company, and share your own version under the [Apache License 2.0 with the Commons Clause](LICENSE). You may not sell it, or sell a service whose value comes mainly from it. If you share your own version, keep the [NOTICE](NOTICE) file and the copyright with it, say which changes you made, and link to this project (https://github.com/nexmio/work.nexmio.com). Nexmio Work was earlier called Mimer; copies of Mimer keep the licence they were given.

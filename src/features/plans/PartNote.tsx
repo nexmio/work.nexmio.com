@@ -2,6 +2,7 @@ import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { usePlanStore } from "@/stores/planStore";
 
 /**
  * The short note of a part: shown as text, and written in a box after "Write a note" or
@@ -20,6 +21,8 @@ export function PartNote({
   /** Called after Save or Cancel. */
   onDone?: () => void;
 }) {
+  // The plan's page: the AI in the box goes by the project that page is in.
+  const planPath = usePlanStore((s) => s.path);
   const [writing, setWriting] = useState(startOpen);
   const [text, setText] = useState(note);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -70,6 +73,7 @@ export function PartNote({
   }
   return (
     <form
+      data-note-path={planPath ?? undefined}
       className="flex flex-col gap-1.5"
       onSubmit={(e) => {
         e.preventDefault();

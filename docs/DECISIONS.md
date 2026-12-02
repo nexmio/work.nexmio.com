@@ -26,6 +26,7 @@ An area's own `CLAUDE.md` holds its working rules; they are not repeated here.
 - `InfoHint` is our own small bubble, not a tooltip library.
 - `src/components/ui/*.tsx` keep the lower-case shadcn file names.
 - The button that makes a new thing in an area stands once, at the top of its panel, with the thing's name (**+ New epic**, **+ New project**, **+ New meeting**, **+ New idea**); the middle has one only when the area is empty.
+- A dialog does not close when the AI bar of a text box is pressed (`data-field-ai` in `DialogContent`).
 
 ## Shared core
 
@@ -132,6 +133,7 @@ See `src/features/capture/CLAUDE.md`. Beyond it:
 - A plan is a page with the tag `plan` whose nested list is its parts; a part's note is indented `> ` lines under it.
 - A plan lives in a project; the project's tag is the plan's tag, given to the plan page, its epic and what is made from it (new things only).
 - The whole plan has one epic (`epicOfPlan`); a part is not made into an epic.
+- A plan's text boxes (a part's note, Repeat) say which page they belong to (`data-note-path`), and the project instructions the project's folder, so Local AI only holds there.
 - A plan opens on the map; the map's layout is kept per computer by the words of a box (`mapLayout.ts`), not in the page.
 - The chosen part is shown in the right panel (Part tab); moves are words (Earlier, Later, Under the one before, One level up).
 - Repeat puts the names under the repeated part, each with the steps and a task.
@@ -202,6 +204,7 @@ See `src/features/chat/CLAUDE.md`. Beyond it:
 - Two lines: `main` is Preview; Stable is a Preview the owner makes Stable; a fix for Stable is a `hotfix/X.Y.Z` branch from the Stable tag, cherry-picked to `main` and never merged (`docs/RELEASING.md`).
 - Version numbers follow Semantic Versioning, with small adjustments of what is there counted as patch; `main` may release a patch (since 1.1), and a number is used once.
 - Store changes waiting to be entered by hand are listed in `docs/STORE-CHANGES.md`, and the owner is told at every release, so Partner Center does not fall behind the app (Store policy 10.1.1: metadata must be accurate).
+- The website has a "Buy me a coffee" link (section `coffee`); the app has none, because it sends nothing and has no links to payments.
 - The Store texts and "What's new" are made from `docs/STORE-LISTING.md` and `CHANGELOG.md`; the Store package is a full-trust MSIX built by `scripts/msix/Build-Msix.ps1`. It is kept as a download of the release run and uploaded in Partner Center by hand: the workflows no longer send it to the Store (switched off 0.29; the old submit script was removed in 0.30, it is in the git history).
 - No macOS build for now.
 - Licence: Apache-2.0 with the Commons Clause and `NOTICE` (from 0.25.0).

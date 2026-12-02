@@ -25,6 +25,13 @@ export function DialogContent({
           className,
         )}
         {...props}
+        // The AI bar of a text box is drawn outside the dialog: a click on it is not a click away.
+        onInteractOutside={(e) => {
+          props.onInteractOutside?.(e);
+          if (e.target instanceof Element && e.target.closest("[data-field-ai]") !== null) {
+            e.preventDefault();
+          }
+        }}
         // A dialog is drawn in a portal, but React still passes its mouse events up to the parents
         // it was written inside. A bar that keeps the focus in the editor (the toolbar) would then
         // stop every click in the dialog from focusing a box. The events stay in the dialog.

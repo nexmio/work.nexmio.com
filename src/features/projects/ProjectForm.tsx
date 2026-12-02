@@ -142,7 +142,10 @@ export function ProjectForm({
                 {isNew ? "" : " It stays the same when you rename the project."}
               </p>
             </div>
-            <div className="flex flex-col gap-1">
+            <div
+              className="flex flex-col gap-1"
+              data-note-path={p0 ? `${p0.folder}/instructions` : undefined}
+            >
               <div className="flex items-center gap-1.5">
                 <Label htmlFor="proj-instr">About this project</Label>
                 <InfoHint
