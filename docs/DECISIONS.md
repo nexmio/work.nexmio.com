@@ -210,6 +210,7 @@ See `src/features/chat/CLAUDE.md`. Beyond it:
 - Licence: Apache-2.0 with the Commons Clause and `NOTICE` (from 0.25.0).
 - The website (`site/`) is plain HTML in English, published by `pages.yml`; downloads follow the GitHub releases; shared sentences with the README are in `docs/shared-facts.json` (checked by a test).
 - CI runs `pnpm audit --prod --audit-level high`; a high advisory in a shipped dependency fails the build.
+- `pnpm-workspace.yaml` forces `dompurify` to 3.5.1 or later (Mermaid pulls it in, and 3.4.17 has a high advisory); remove the override when Mermaid asks for a fixed version itself.
 - Smoke tests and screenshots run the real frontend headless with a pretend backend (`scripts/e2e/`); screenshots never come from the owner's screen.
 - Toolchain is pinned: Node 22, TypeScript 5.9, ESLint 9, pnpm; Rust `rust-version` in `Cargo.toml`. Pinned majors: `reqwest` 0.12, `keyring` 3, `react-resizable-panels` 3; `git2` without default features.
 - ESLint: only `rules-of-hooks` and `exhaustive-deps` from the hooks plugin; tests may use the `no-unsafe-assignment` and `unbound-method` exemptions.
