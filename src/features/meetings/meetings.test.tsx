@@ -168,6 +168,8 @@ describe("MeetingFocus", () => {
     await user.type(screen.getByLabelText("Add a decision"), "Rollout starts Monday{Enter}");
     expect(await screen.findByText("Rollout starts Monday")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Add a decision"), "Buy licences{Enter}");
+    // Wait until the second decision is on the screen: removing the first one before that can race the add.
+    expect(await screen.findByText("Buy licences")).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: "Remove the decision: Rollout starts Monday" }),
     );
