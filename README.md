@@ -22,7 +22,7 @@ There is nothing to assemble: no plugins to find, install or keep in step with e
 
 Nexmio Work comes in two editions, and every new version goes to both. **Nexmio Work Preview** gets each version first, and **Nexmio Work** gets the ones the owner has made Stable.
 
-- **Nexmio Work:** The calm version: tested, and updated less often.
+- **Nexmio Work:** The stable version: tested, and updated less often.
 - **Nexmio Work Preview:** The newest features, as they are built. It changes often.
 
 It can be installed next to Nexmio Work, and your pages are plain files in both. Preview has its own settings folder, which it fills with a copy of the Nexmio Work settings the first time it starts. Vault formats only ever grow (new properties, never a changed old one), so both editions read the same vault. How a release is made is in [docs/RELEASING.md](docs/RELEASING.md). Bugs and ideas are welcome: see [SUPPORT.md](SUPPORT.md), or use **Help → Report a bug…** in the app.
@@ -149,7 +149,7 @@ The app itself (menus, buttons, help and documentation) is in **English**. The A
 
 Download the build for your system from the **Releases** page. There are builds for Windows and Linux. A macOS build is not made for now, because it cannot be tested.
 
-- **Windows 10/11:** run `NexmioWork_<version>_x64-setup.exe` (there is also a Microsoft Store package; see [docs/MSIX.md](docs/MSIX.md)). It installs for the current user and does not need administrator rights. The installer is not signed, so Windows SmartScreen may warn you: choose **More info → Run anyway**.
+- **Windows 10/11:** run `NexmioWork_<version>_x64-setup.exe` (or get it from the [Microsoft Store](https://apps.microsoft.com/detail/9N5B01FV5VTW); the package is described in [docs/MSIX.md](docs/MSIX.md)). It installs for the current user and does not need administrator rights. The installer is not signed, so Windows SmartScreen may warn you: choose **More info → Run anyway**.
 - **Linux:** run the `.AppImage` (`chmod +x Nexmio Work_*.AppImage && ./Nexmio Work_*.AppImage`), or install the `.rpm`.
 
 ## Set up the AI

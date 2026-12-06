@@ -208,3 +208,8 @@ html[lang=en] [data-l=en], html[lang=da] [data-l=da] { display:inline; }
   .tag { font-size:.34em; }
   .hero-shot { margin-top:20px; }
 }
+
+/* The coffee button keeps its own warm colour in every theme. */
+.btn.coffee { padding:13px 26px; color:#2b1a00; font-weight:500; background:linear-gradient(135deg,#ffd84a,#e8960c); box-shadow:0 8px 20px -10px #e8960c; transition:transform .15s; }
+.btn.coffee:hover { transform:translateY(-2px) scale(1.02); }
+.btn.ghost.small { padding:10px 20px; border-radius:99px; }
