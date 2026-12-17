@@ -1,4 +1,7 @@
-1. **Move a task.** Right-click a task in an epic and choose **Move to another epic…**. Pick another epic and press **Move**. The task, its steps, notes and log should be in the other epic, and gone from the first. Nothing about moving should show on the task itself.
-2. **Step note in the log.** Open a task, press **Add note** on a step and save. Open the log: a dated line `Step "…": note added — …` should be there. Change the note and then clear it: `note changed` and `note removed` lines.
-3. **Tick a step.** Tick a step and then untick it. The log gets `Step "…": done` and `Step "…": reopened`. Ticking the task itself adds nothing to its log.
-4. **Old tasks.** Open a task you already had: its log and steps are unchanged.
+1. **Follow up list.** In Tasks, press **Follow up** (next to **All epics**). Open tasks are listed with the ones left alone longest first, each with its epic and "Touched …" or "Not touched for N days". Press the arrow on a row to see its steps and notes. Try **Working on**, **Waiting**, **To do**, **Not touched for** and **Sort by**.
+2. **Touched today.** Change a status or tick a step on a task, then look at the list again: it should say "Touched today".
+3. **Tasks on a page.** Write `[[Some page]]` in a task line and open that page: **1 task** should show in its header, and pressing it should list the task and open it. A page nothing points at should show no button.
+4. **The AI and connections.** In the chat ask "What is connected to Some page?". It should tell what the page links to, its epic and its tasks.
+5. **Move a task.** Right-click a task in an epic, choose **Move to another epic…**, pick another epic and press **Move**. Nothing about moving should show on the task itself.
+6. **Step note in the log.** Add, change and clear a step note, and tick and untick a step: the task's log gets a dated line for each.
+7. **First start after the update.** The first start rebuilds the search index once (a few seconds in a big vault). Search and links should work as before.

@@ -36,7 +36,7 @@ const CHAT_RULES: &str = "Rules:
 /// What Nexmio Work is, for the assistant: so it can answer about the work, not only the pages.
 const APP_GUIDE: &str = "\n\n## Nexmio Work
 - A project is a folder with its own tag; its plan is a page (tag plan) whose list is the parts of the work. The tasks of a plan are in the plan's epic (a page with the tag epic). A task has steps, a log and a status (doing, waiting for someone, done); time is logged on tasks. Meetings are pages with the tag meeting, with decisions and actions. Ideas are thoughts not yet turned into anything.
-- For questions about the work (what is next, what waits, how far a project is, what was decided) use list_projects, list_tasks and list_meetings, and answer from what they return.
+- For questions about the work (what is next, what waits, how far a project is, what was decided) use list_projects, list_tasks and list_meetings, and answer from what they return. To see how things hang together (what a page links to, which tasks belong to it, what plan or epic it is part of) use related.
 - For how-to questions about Nexmio Work itself, call search_help and answer only from it. Then call show_place once with the place that fits, so the user gets a button to open it.";
 
 /// What the AI says about writing new facts: it has no internet access, so it does not write

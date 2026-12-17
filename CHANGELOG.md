@@ -12,6 +12,9 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ### Added
 
+- **A follow-up list of tasks.** In Tasks, press **Follow up** (next to **All epics**) to see every open task with the ones left alone longest first. Each row says which epic the task is in and when it was last touched, and a task that has not been touched for 14 days says so in words. Press the arrow on a row to see its steps and notes. Choose **Working on**, **Waiting** or **To do**, hide tasks touched lately, or sort by when it was last touched, made or by epic.
+- **Tasks on a page.** A page shows **3 tasks** in its header when tasks belong to it: tasks that link to the page, or the tasks in the epic made for it. The list shows each task's epic and status, and a task opens from it.
+- **The AI can follow connections.** The chat can look at what a page or a task is connected to (what it links to, the plan it is part of, the epic made for it and its tasks), instead of reading many pages. It only tells about pages it may read in that chat.
 - **Move a task to another epic.** Right-click a task and choose **Move to another epic…** to put it in another epic. Its steps, notes and log go with it.
 
 ### Changed

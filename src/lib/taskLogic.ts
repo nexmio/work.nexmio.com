@@ -160,6 +160,9 @@ export interface AreaLists {
 /** The area of the task list that shows every epic in rows (the overview). */
 export const ALL_AREA = "__all__";
 
+/** The area for the follow-up list: open tasks, the ones left alone longest first. */
+export const FOLLOW_AREA = "__follow__";
+
 /**
  * The statuses a person chooses between. "Working on" is written `status:doing` in the page, so
  * older versions and other editors still read it; several tasks can be worked on at once.
@@ -246,13 +249,14 @@ export function nextStep(task: Task): { index: number; text: string } | null {
 
 /**
  * Which area the task list shows: the chosen epic if it is still there (`LOOSE_AREA` when there
- * are loose tasks), else every epic (`ALL_AREA`).
+ * are loose tasks, `FOLLOW_AREA` for the follow-up list), else every epic (`ALL_AREA`).
  */
 export function pickArea(
   groups: readonly EpicGroup[],
   hasLoose: boolean,
   chosen: string | null,
 ): string {
+  if (chosen === FOLLOW_AREA) return FOLLOW_AREA;
   if (chosen === LOOSE_AREA && hasLoose) return LOOSE_AREA;
   if (chosen !== null && groups.some((g) => g.path === chosen)) return chosen;
   return ALL_AREA;

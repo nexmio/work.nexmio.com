@@ -12,7 +12,9 @@ use std::collections::HashMap;
 use std::path::Path;
 use ts_rs::TS;
 
-const SCHEMA_VERSION: i32 = 1;
+pub mod edges;
+
+const SCHEMA_VERSION: i32 = 2;
 
 const SCHEMA: &str = "
 CREATE TABLE notes (path TEXT PRIMARY KEY, title TEXT, mtime INTEGER);
@@ -26,6 +28,10 @@ CREATE INDEX links_target ON links(target_path);
 CREATE INDEX links_src ON links(src);
 CREATE INDEX tags_tag ON tags(tag);
 CREATE INDEX tags_path ON tags(path);
+CREATE TABLE edges (src_type TEXT, src TEXT, dst_type TEXT, dst TEXT, kind TEXT, owner TEXT);
+CREATE INDEX edges_src ON edges(src_type, src);
+CREATE INDEX edges_dst ON edges(dst_type, dst);
+CREATE INDEX edges_owner ON edges(owner);
 ";
 
 /// Search request from the UI or the AI tools.
@@ -119,6 +125,7 @@ fn remove_note_inner(conn: &Connection, path: &str) -> AppResult<()> {
     conn.execute("DELETE FROM notes WHERE path = ?1", [path])?;
     conn.execute("DELETE FROM links WHERE src = ?1", [path])?;
     conn.execute("DELETE FROM tags WHERE path = ?1", [path])?;
+    edges::forget(conn, path)?;
     Ok(())
 }
 
@@ -177,6 +184,11 @@ pub fn index_note(
             params![path, t],
         )?;
     }
+    edges::store(
+        conn,
+        path,
+        &edges::page_edges(resolver, path, content, &tags),
+    )?;
     Ok(())
 }
 

@@ -206,6 +206,7 @@ pub fn run() {
             commands::chats::delete_all_chats,
             commands::skills::list_skills,
             commands::tasks::list_tasks,
+            commands::tasks::tasks_for_page,
             commands::tasks::task_set_done,
             commands::tasks::task_set_meta,
             commands::tasks::task_add_step,

@@ -242,6 +242,8 @@ export const api = {
   listSkills: () => call<Skill[]>("list_skills"),
   // Tasks
   listTasks: () => call<Task[]>("list_tasks"),
+  /** The tasks that belong to a page: they link to it, or are in the epic made for it. */
+  tasksForPage: (path: string) => call<Task[]>("tasks_for_page", { path }),
   taskSetDone: (path: string, line: number, key: string, done: boolean) =>
     call<Task[]>("task_set_done", { path, line, key, done }),
   taskSetMeta: (path: string, line: number, key: string, patch: MetaPatch) =>

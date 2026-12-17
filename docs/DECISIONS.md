@@ -87,6 +87,7 @@ An area's own `CLAUDE.md` holds its working rules; they are not repeated here.
 
 ## Search
 
+- The connections between pages and tasks are kept in the table `edges` of the index (`search/edges.rs`: `links-to`, `part-of-plan`, `made-from`, `in-epic`, `in-page`, `task-links-page`), built when a page is indexed and only a cache of what the pages say: the index is deleted and built again when its schema changes (`SCHEMA_VERSION` 2) and nothing is lost. There is no separate graph database. A connection made by `.vault/meta.json` (a task that waits for another) is not in it yet. Graph questions use recursive SQL (`edges::reach`); the AI tool `related` and the page button use it.
 - Full-text search in SQLite FTS; backlinks resolved at query time.
 - Semantic search keeps vectors in `.vault/embeddings.db` (gitignored), brute-force cosine; `hybrid_search` uses reciprocal rank fusion (k = 60); embeddings are always local.
 
@@ -120,6 +121,8 @@ See `src/features/tasks/CLAUDE.md` for the file format and the area. Beyond it:
 - Look back is read, never stored; a week is Monday to Sunday, this week ends today (`lib/lookBack.ts`).
 - A step has one note of one line: plain text under the step, indented more than it, so any Markdown editor reads it. It moves and goes with the step; the task's note never touches it.
 - A task can be moved to any other epic from its right-click menu (**Move to another epic…**, `MoveToEpicDialog`, `task_move_to`); it is a rare thing to do, so it is not shown on the task. Only a loose task shows the form `MoveToEpic` on the screen, because it must get an epic. A step's note and a step's tick write a dated line in the task's own log (`set_step_note_logged`, `set_done_logged`, in the same write as the change; a change that changes nothing writes nothing; a note is cut to 120 characters in the log line only). Ticking a task itself still writes its status history in `.vault/meta.json`, not a log line.
+- The follow-up list (`FollowUpView`, `followUp.ts`, the area `FOLLOW_AREA`) is a view next to All epics. "Last touched" is worked out, never stored: the newest of the day made, the log lines (a step note and a tick are logged) and the status history; a task with no date at all counts as the oldest. Done and dropped tasks are not in it, and 14 days (`STALE_DAYS`) is when a task is marked in words.
+- A page shows **N tasks** (`PageTasksButton`) only when tasks link to it or are in the epic made for it (`tasks_for_page`); the tasks written in the page itself are not counted, they are on the page.
 
 ## Ideas and capture
 
@@ -160,7 +163,8 @@ See `src/features/start/CLAUDE.md`. Beyond it:
 
 ## AI
 
-See `src/features/chat/CLAUDE.md`. Beyond it:
+- The tool `related` (`ai/assistant.rs`) reads the connections in `edges` and tells only about pages that `Reach::may_read` allows in that turn; a page of a Local AI only project is left out for a cloud AI, as if it was not there.
+  See `src/features/chat/CLAUDE.md`. Beyond it:
 
 - **Where pages may go**: a provider is local only at a loopback address (recomputed, never trusted from the file). A cloud AI is OpenAI-compatible only and used only after `ai.cloudConsent` (provider, address, time); never for a project marked Local AI only, which uses the Local AI (`ai.localProviderId`). `ai::router::select_notes` is the only path; embeddings stay local.
 - The AI is fixed commands where you work, plus the chat in the right panel; no prompts to write. Every AI button is disabled with the reason without an AI (`useAiBlocked`).

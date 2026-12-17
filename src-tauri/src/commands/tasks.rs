@@ -100,6 +100,35 @@ pub async fn list_tasks(state: State<'_, AppState>) -> Result<Vec<Task>, AppErro
     Ok(all_tasks(&v))
 }
 
+/// The tasks that belong to a page: the ones whose line links to it, and the ones in the epic
+/// made for it. They are found through the connections kept in the index (`search::edges`), so
+/// the page can show a button when there are any.
+pub(crate) fn tasks_of_page(v: &OpenVault, page: &str) -> Vec<Task> {
+    let ids: std::collections::HashSet<String> = v
+        .with_index(|c| crate::search::edges::tasks_for_page(c, page))
+        .unwrap_or_default()
+        .into_iter()
+        .collect();
+    if ids.is_empty() {
+        return Vec::new();
+    }
+    all_tasks(v)
+        .into_iter()
+        .filter(|t| ids.contains(&crate::search::edges::task_id(&t.path, &t.title)))
+        .collect()
+}
+
+/// The tasks that belong to a page (see `tasks_of_page`).
+#[tauri::command]
+pub async fn tasks_for_page(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<Vec<Task>, AppError> {
+    check_path(&path)?;
+    let v = state.current_vault()?;
+    Ok(tasks_of_page(&v, &path))
+}
+
 /// Adds a task to the epic note `path` (made when it is missing and is in `Tasks/`).
 /// A note given with it becomes the note of the task, and `steps` go under it as indented
 /// checklist lines.

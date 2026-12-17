@@ -50,6 +50,7 @@ const apiMock = vi.hoisted(() => ({
   hasApiKey: vi.fn(),
   getProposals: vi.fn(),
   listTasks: vi.fn().mockResolvedValue([]),
+  tasksForPage: vi.fn().mockResolvedValue([]),
   listEpics: vi.fn().mockResolvedValue([]),
   listIdeas: vi.fn().mockResolvedValue([]),
   listDailyDates: vi.fn().mockResolvedValue([]),

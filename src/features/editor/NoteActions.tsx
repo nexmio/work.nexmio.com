@@ -2,6 +2,7 @@ import { Code2, Eye } from "lucide-react";
 import { InfoHint } from "@/components/InfoHint";
 import { Button } from "@/components/ui/button";
 import { StartMeetingButton } from "@/features/meetings/StartMeetingButton";
+import { PageTasksButton } from "@/features/tasks/PageTasksButton";
 import { formatShortcut } from "@/lib/shortcuts";
 import { useUiStore } from "@/stores/uiStore";
 import { NoteAiMenu } from "./NoteAiMenu";
@@ -18,6 +19,7 @@ export function NoteActions({ path }: { path: string | null }) {
   return (
     <span className="ml-auto flex shrink-0 items-center gap-1">
       <TitleFollowChip path={path} />
+      <PageTasksButton path={path} />
       <StartMeetingButton path={path} />
       <NoteMenu path={path} showTags={false} />
       <NoteAiMenu path={path} />

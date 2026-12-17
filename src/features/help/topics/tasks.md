@@ -21,6 +21,14 @@ A task in Nexmio Work is an ordinary line in an ordinary page: `- [ ] Renew the 
 
 Go to another area and back with **Tasks**, and you see the task or epic page you left. Press **Tasks** once more for the list.
 
+### Follow up
+
+Press **Follow up** next to **All epics** to see every open task in one list, with the ones left alone longest first. Each row shows the task's epic and when it was last touched (a step, a note, the status or the log counts). A task not touched for 14 days or more says "Not touched for 23 days". Press the arrow at the start of a row to see its steps and notes, or the title to open it. Choose **Working on**, **Waiting** or **To do** to see only those, **Not touched for** to hide tasks touched lately, and **Sort by** to change the order.
+
+### Tasks on a page
+
+A page shows **3 tasks** in its header when tasks belong to it: tasks whose line links to the page, and the tasks in the epic made for it. Press it to see them with their epic and status, and press one to open it.
+
 ### Epics
 
 The epics of a project stand under the project's name at the left, the others under **Other epics**. An epic made for a plan says **Part of the plan “…”** above its tasks, with **Open the plan**. **More** has New epic, Rename, Open the page, Open the epic page, Move this epic up or down and Delete.

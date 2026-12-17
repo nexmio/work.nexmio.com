@@ -11,6 +11,7 @@ use super::providers::types::{parse_args, ToolCall, ToolDef};
 use super::tools::{arg, err, queue, ToolOutcome};
 use crate::commands::tasks::{all_epics, all_tasks, notes_with_front_tag};
 use crate::projects::Project;
+use crate::search::edges;
 use crate::tasks::Task;
 use crate::vault::{fs_ops, paths, OpenVault};
 use serde_json::{json, Value};
@@ -156,6 +157,11 @@ pub fn definitions() -> Vec<ToolDef> {
             ),
         },
         ToolDef {
+            name: "related",
+            description: "Show what is connected to a page or a task: the pages it links to and is linked from, the plan a page is part of, the epic made for a page and its tasks, the epic a task is in, and the page a task links to. Use it to follow how things hang together instead of reading many pages. item is a page path (such as IT/VPN guide.md) or a task as `page path#task title` (such as Tasks/VPN guide.md#Test the client). It lists what is directly connected and then what is two steps away.",
+            parameters: s(json!({"item": {"type": "string"}}), &["item"]),
+        },
+        ToolDef {
             name: "list_meetings",
             description: "List the meetings (newest first, at most 20): day, title, project, decisions and open actions. Narrow it to one project (its name or folder).",
             parameters: s(json!({"project": {"type": "string"}}), &[]),
@@ -224,6 +230,7 @@ pub fn execute(
         "list_projects" => list_projects(v, reach),
         "list_tasks" => list_tasks(v, reach, &args),
         "list_meetings" => list_meetings(v, reach, &args),
+        "related" => related(v, reach, arg(&args, "item").unwrap_or("")),
         "search_help" => search_help(arg(&args, "query").unwrap_or("")),
         "show_place" => match place_of(call) {
             Some((_, label)) => ToolOutcome {
@@ -273,6 +280,114 @@ fn epics_of_plan<'a>(epics: &'a [crate::tasks::epics::Epic], plan: &str) -> Vec<
         })
         .map(|e| e.path.as_str())
         .collect()
+}
+
+/// The words for a connection seen from the item: `outgoing` is true when it starts at the item.
+fn connection_words(kind: &str, outgoing: bool) -> &'static str {
+    match (kind, outgoing) {
+        ("links-to", true) => "links to",
+        ("links-to", false) => "is linked from",
+        ("part-of-plan", true) => "is part of the plan",
+        ("part-of-plan", false) => "is a plan that has the page",
+        ("made-from", true) => "was made for the page",
+        ("made-from", false) => "has the epic",
+        ("in-epic", true) => "is a task in the epic",
+        ("in-epic", false) => "has the task",
+        ("in-page", true) => "is a task written in the page",
+        ("in-page", false) => "has the task written in it",
+        ("task-links-page", true) => "links to the page",
+        ("task-links-page", false) => "is linked from the task",
+        _ => "is connected to",
+    }
+}
+
+/// The page a thing is on or is: a page's own path, or the page of a task (`path#title`).
+fn page_of(id: &str) -> &str {
+    id.split_once('#').map_or(id, |(path, _)| path)
+}
+
+/// What is connected to a page or a task, from the connections kept in the index. Only what may be
+/// read in this turn is told: a thing on a page the chat may not read is left out, as if it was
+/// not there.
+fn related(v: &OpenVault, reach: &Reach, item: &str) -> ToolOutcome {
+    let summary = format!("Looked at what is connected to {}", item.trim());
+    let item = item.trim();
+    if item.is_empty() {
+        return err(
+            "Look at connections".into(),
+            "missing required argument 'item'",
+        );
+    }
+    let thing = match item.split_once('#') {
+        Some((path, title)) => edges::Thing::task(&with_md(path.trim()), title.trim()),
+        None => edges::Thing::page(&with_md(item)),
+    };
+    if !reach.may_read(page_of(&thing.id)) {
+        return err(summary, "that page may not be read in this chat");
+    }
+    let found = v.with_index(|c| {
+        let direct = edges::connections(c, &thing, 200)?;
+        let far = edges::reach(c, &thing, 2, 60)?;
+        Ok((direct, far))
+    });
+    let (direct, far) = match found {
+        Ok(f) => f,
+        Err(e) => return err(summary, format!("the connections could not be read: {e}")),
+    };
+    let direct: Vec<_> = direct
+        .into_iter()
+        .filter(|c| reach.may_read(page_of(&c.other)))
+        .collect();
+    if direct.is_empty() {
+        return ToolOutcome {
+            result: format!(
+                "Nothing is connected to {}. Check the path with list_tasks or by searching.",
+                thing.id
+            ),
+            summary,
+        };
+    }
+    let mut lines = vec![format!("{} {} is connected to:", thing.kind, thing.id)];
+    for c in direct.iter().take(40) {
+        lines.push(format!(
+            "- {} {} {}",
+            connection_words(&c.kind, c.outgoing),
+            c.other_type,
+            c.other
+        ));
+    }
+    if direct.len() > 40 {
+        lines.push(format!("(and {} more)", direct.len() - 40));
+    }
+    let near: std::collections::HashSet<(&str, &str)> = direct
+        .iter()
+        .map(|c| (c.other_type.as_str(), c.other.as_str()))
+        .collect();
+    let second: Vec<_> = far
+        .iter()
+        .filter(|(t, id, d)| *d == 2 && !near.contains(&(t.as_str(), id.as_str())))
+        .filter(|(_, id, _)| reach.may_read(page_of(id)))
+        .take(20)
+        .collect();
+    if !second.is_empty() {
+        lines.push("Two steps away:".into());
+        for (t, id, _) in second {
+            lines.push(format!("- {t} {id}"));
+        }
+    }
+    ToolOutcome {
+        result: lines.join("\n"),
+        summary,
+    }
+}
+
+/// A page path with `.md` at the end.
+fn with_md(path: &str) -> String {
+    if path.to_lowercase().ends_with(".md") {
+        path.to_string()
+    } else {
+        format!("{path}.md")
+    }
 }
 
 fn list_projects(v: &OpenVault, reach: &Reach) -> ToolOutcome {
@@ -891,6 +1006,78 @@ mod tests {
         assert_eq!(
             place_of(&call("show_place", json!({"place": "nowhere"}))),
             None
+        );
+    }
+
+    #[test]
+    fn related_tells_what_hangs_together_and_leaves_out_what_may_not_be_read() {
+        let d = tempfile::tempdir().unwrap();
+        let v = open_for_test(d.path());
+        ops::write_note(&v, "IT/Guide.md", "# Guide\n\nSee [[Secret/Plan]].\n").unwrap();
+        ops::write_note(
+            &v,
+            "Tasks/Guide.md",
+            "---\ntags: [epic]\nsource: \"[[IT/Guide]]\"\n---\n# Guide\n\n- [ ] Test the client [[IT/Guide]]\n",
+        )
+        .unwrap();
+        ops::write_note(&v, "Secret/Plan.md", "# Plan\n").unwrap();
+        v.refresh_files();
+        // The links are read again now that every page is there to link to.
+        for page in ["IT/Guide.md", "Tasks/Guide.md", "Secret/Plan.md"] {
+            v.reindex(page).unwrap();
+        }
+        let mut set = ProposalSet::new(None);
+        let out = execute(
+            &v,
+            &reach(&[]),
+            &mut set,
+            &call("related", json!({"item": "IT/Guide"})),
+        );
+        assert!(
+            out.result.contains("links to page Secret/Plan.md"),
+            "{}",
+            out.result
+        );
+        assert!(
+            out.result.contains("has the epic page Tasks/Guide.md"),
+            "{}",
+            out.result
+        );
+        assert!(
+            out.result
+                .contains("is linked from the task task Tasks/Guide.md#Test the client"),
+            "{}",
+            out.result
+        );
+        let project: Project = serde_json::from_value(json!({
+            "schemaVersion": 1, "id": "p", "name": "Secret", "folder": "Secret", "instructions": "",
+            "providerId": null, "localOnly": true, "createdAt": "", "updatedAt": ""
+        }))
+        .unwrap();
+        let projects = [project];
+        let cloud = Reach {
+            scope: None,
+            cloud: true,
+            projects: &projects,
+        };
+        let hidden = execute(
+            &v,
+            &cloud,
+            &mut set,
+            &call("related", json!({"item": "IT/Guide"})),
+        );
+        assert!(!hidden.result.contains("Secret"), "{}", hidden.result);
+        assert!(hidden.result.contains("Tasks/Guide.md"));
+        let refused = execute(
+            &v,
+            &cloud,
+            &mut set,
+            &call("related", json!({"item": "Secret/Plan"})),
+        );
+        assert!(
+            refused.result.contains("may not be read"),
+            "{}",
+            refused.result
         );
     }
 }

@@ -322,6 +322,23 @@ export async function launch({
         note_tags: ({ path }) => tagsOf(notes[path] ?? ""),
         note_set_tag: ({ path }) => tagsOf(notes[path] ?? ""),
         list_tasks: () => Object.entries(notes).flatMap(([p, t]) => parseTasks(p, t)),
+        // The tasks of a page: the ones whose line links to it and the ones in the epic made for it.
+        tasks_for_page: ({ path: page }) => {
+          const stem = page.replace(/\.md$/i, "").toLowerCase();
+          const names = (t) => t.toLowerCase().replace(/\.md$/i, "");
+          const madeFor = new Set(
+            tagged("epic")
+              .filter(
+                (n) => names(front(n.content).source ?? "").replace(/^\[\[|\]\]$/g, "") === stem,
+              )
+              .map((n) => n.path),
+          );
+          return Object.entries(notes)
+            .flatMap(([p, t]) => parseTasks(p, t))
+            .filter(
+              (t) => madeFor.has(t.path) || (t.link !== null && stem.endsWith(names(t.link))),
+            );
+        },
         list_epics: () =>
           tagged("epic").map((n) => ({
             path: n.path,

@@ -19,6 +19,8 @@ import { PlainButton } from "@/components/ui/plain-button";
 import { openFile } from "@/lib/actions";
 import {
   ALL_AREA,
+  FOLLOW_AREA,
+  todayIso,
   groupHasTag,
   statusGroups,
   tasksWithTag,
@@ -41,6 +43,8 @@ import { EpicLanes, lanesOf, lanesOrder } from "./EpicLanes";
 import { QuickLook } from "./QuickLook";
 import { PlanOfEpic } from "./PlanOfEpic";
 import { TaskRow } from "./TaskRow";
+import { FollowUpView, ViewSwitch } from "./FollowUpView";
+import { DEFAULT_FILTERS, followUp, type FollowFilters } from "./followUp";
 
 export { EpicProgress } from "./EpicProgress";
 
@@ -112,6 +116,7 @@ export function TasksView() {
   const [naming, setNaming] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState<EpicGroup | null>(null);
+  const [follow, setFollow] = useState<FollowFilters>(DEFAULT_FILTERS);
 
   useEffect(() => {
     void useTaskStore.getState().load();
@@ -127,6 +132,12 @@ export function TasksView() {
   const group = groups.find((g) => g.path === current) ?? null;
   const isLoose = current === LOOSE_AREA;
   const isAll = current === ALL_AREA;
+  const isFollow = current === FOLLOW_AREA;
+  /** The epic a task is in, for the follow-up list: its name, or "Loose tasks". */
+  const epicOf = (t: Task): string => {
+    const g = all.find((x) => x.path === t.path);
+    return g?.adopted === true ? g.title : "Loose tasks";
+  };
   const shown = group === null ? null : statusGroups(tasksWithTag(group, epics, tagFilter));
   /** What "break down" in the AI menu is about: the first task you work on, else the next. */
   const aiTask = shown === null ? null : (shown.working[0] ?? shown.next[0] ?? null);
@@ -136,13 +147,15 @@ export function TasksView() {
     (g) => tasksWithTag(g, epics, tagFilter),
   );
   /** The tasks in the order the list shows them, for ↑ and ↓ in the quick look. */
-  const order: Task[] = isAll
-    ? lanesOrder(lanes)
-    : shown !== null
-      ? [...shown.working, ...shown.next, ...shown.waiting]
-      : isLoose
-        ? loose.flatMap((g) => g.tasks.filter((t) => !t.done))
-        : [];
+  const order: Task[] = isFollow
+    ? followUp(tasks, epicOf, follow, todayIso()).map((i) => i.task)
+    : isAll
+      ? lanesOrder(lanes)
+      : shown !== null
+        ? [...shown.working, ...shown.next, ...shown.waiting]
+        : isLoose
+          ? loose.flatMap((g) => g.tasks.filter((t) => !t.done))
+          : [];
   const movable = groups.filter((g) => !g.allDone && g.path !== INBOX_PATH).map((g) => g.path);
   const at = group === null ? -1 : movable.indexOf(group.path);
 
@@ -296,7 +309,7 @@ export function TasksView() {
   return (
     <section aria-label="Tasks" className="flex h-full min-h-0 flex-col bg-background">
       <ViewHeader
-        title={group?.title ?? (isLoose ? "Loose tasks" : "All epics")}
+        title={group?.title ?? (isLoose ? "Loose tasks" : isFollow ? "Follow up" : "All epics")}
         afterTitle={group?.adopted ? <EpicTags path={group.path} inline /> : undefined}
       >
         {group !== null && <EpicProgress group={group} />}
@@ -342,10 +355,27 @@ export function TasksView() {
             ]}
           />
         )}
-        {!isAll && menu}
+        {(isAll || isFollow) && groups.length > 0 && (
+          <ViewSwitch
+            follow={isFollow}
+            onChange={(f) => {
+              useTaskStore.getState().chooseArea(f ? FOLLOW_AREA : ALL_AREA);
+            }}
+          />
+        )}
+        {!isAll && !isFollow && menu}
       </ViewHeader>
       <div className="min-h-0 flex-1 overflow-auto px-5 py-5">
         {!loaded && <p className="py-6 text-sm text-muted-foreground">Reading your pages…</p>}
+        {loaded && isFollow && (
+          <FollowUpView
+            tasks={tasks}
+            epicOf={epicOf}
+            today={todayIso()}
+            filters={follow}
+            onFilters={setFollow}
+          />
+        )}
         {loaded && isAll && groups.length > 0 && (
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
             <EpicLanes
