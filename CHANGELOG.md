@@ -10,7 +10,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ### Added
 
-- **Move a task to another epic.** A task that is in an epic can now be moved to another one with **Move to another epic** in the quick look and on the task page. Its steps, notes and log go with it.
+- **Move a task to another epic.** Right-click a task and choose **Move to another epic…** to put it in another epic. Its steps, notes and log go with it.
 
 ### Changed
 

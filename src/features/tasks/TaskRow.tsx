@@ -5,6 +5,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import {
+  ArrowRightLeft,
   Check,
   ChevronDown,
   ChevronRight,
@@ -28,6 +29,7 @@ import { useUiStore } from "@/stores/uiStore";
 import { PlainButton } from "@/components/ui/plain-button";
 import { AddStepNote } from "./AddStepNote";
 import { StepNote } from "./StepNote";
+import { MoveToEpicDialog } from "./MoveToEpicDialog";
 import { StatusDot } from "./StatusDot";
 import { InlineInput } from "@/components/ui/inline-input";
 
@@ -123,6 +125,7 @@ export function TaskRow({
   // What is open for change: the title of the task, or the step at that line.
   const [editing, setEditing] = useState<"title" | number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [moving, setMoving] = useState(false);
   const stepsDone = task.steps.filter((s) => s.done).length;
   // What a waiting task waits for: the person's own words, or the task it waits for.
   const target = useTaskStore((s) => afterTarget(s.tasks, task));
@@ -412,6 +415,13 @@ export function TaskRow({
               void useTaskStore.getState().remove(task);
             }}
           />
+          <MoveToEpicDialog
+            task={task}
+            open={moving}
+            onClose={() => {
+              setMoving(false);
+            }}
+          />
         </li>
       </ContextMenuTrigger>
       <ContextMenuContent>
@@ -433,6 +443,13 @@ export function TaskRow({
           }}
         >
           <Pencil className="size-4" aria-hidden /> Rename
+        </ContextMenuItem>
+        <ContextMenuItem
+          onSelect={() => {
+            setMoving(true);
+          }}
+        >
+          <ArrowRightLeft className="size-4" aria-hidden /> Move to another epic…
         </ContextMenuItem>
         <ContextMenuItem
           className="text-destructive"

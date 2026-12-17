@@ -26,22 +26,7 @@ describe("MoveToEpic", () => {
     expect(moveToEpic).toHaveBeenCalledWith(task, "Tasks/Home.md");
   });
 
-  it("moves a task that is in an epic into another epic", async () => {
-    const moveToEpic = vi.fn().mockResolvedValue(undefined);
-    useTaskStore.setState({ moveToEpic });
-    const task = makeTask({ path: "Tasks/Acme.md", title: "Send the quote" });
-    render(<MoveToEpic task={task} />);
-    expect(screen.getByText("Acme")).toBeInTheDocument();
-    expect(screen.getByText(/go with the task/)).toBeInTheDocument();
-    // Its own epic is not a choice.
-    const options = screen.getAllByRole("option").map((o) => o.textContent);
-    expect(options).toEqual(["Home"]);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Move" }));
-    expect(moveToEpic).toHaveBeenCalledWith(task, "Tasks/Home.md");
-  });
-
-  it("shows nothing when there is no other epic to move to", () => {
-    useTaskStore.setState({ epics: epics.slice(0, 1) });
+  it("shows nothing for a task that is in an epic", () => {
     const task = makeTask({ path: "Tasks/Acme.md" });
     const { container } = render(<MoveToEpic task={task} />);
     expect(container).toBeEmptyDOMElement();
