@@ -50,6 +50,10 @@ Stable and Preview are two lines. `main` is Preview: new features, changes and f
 
 A bug found in **Preview** while you work on a feature is fixed on `main` like any change, and goes out with the next Preview. Only a bug that Stable users have needs the steps above.
 
+## Test builds on the local Forgejo
+
+Before anything goes to GitHub, the work can be checked and built on the local Forgejo: every push runs the checks (`.forgejo/workflows/test-build.yml`), and **Actions → Run workflow** makes a Linux Preview package (deb and rpm) to download from the run and try. Windows and the Store package cannot be built there; GitHub makes them when the branch or the tag is pushed to `origin`.
+
 ## What the workflows do
 
 - `release.yml` (a tag): `prepare` checks the tag and whether it is on `main` (a tag on a hotfix branch builds nothing: it waits for Release Stable), makes the texts (`scripts/release/notes.mjs`: the GitHub text, the Store's "What's new" and the Store listing from `docs/STORE-LISTING.md`) and a draft release; `preview` builds (`.github/workflows/build.yml`, edition `preview`) and adds the files; `publish-preview` publishes the pre-release.

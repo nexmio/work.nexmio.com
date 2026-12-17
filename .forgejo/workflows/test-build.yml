@@ -1,0 +1,59 @@
+name: Local check and test build
+
+# Runs on the local Forgejo (the runner label "ci" is an image with Node 22, pnpm and Rust). GitHub
+# ignores this folder, so the workflows in .github/ are unchanged. The test build is Linux only; the
+# Windows installer and the Store package are built by GitHub (docs/RELEASING.md).
+#
+# Forgejo takes upload-artifact@v3 only (not v4, which GitHub uses).
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: forgejo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: pnpm install --frozen-lockfile
+
+      # The Rust build embeds the frontend, so it must exist.
+      - run: pnpm build
+
+      - run: pnpm check
+
+      - name: Bindings are up to date
+        run: git diff --exit-code src/bindings
+
+  # A Preview package for Linux, to download from the run and try. Started by hand (Run workflow).
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ci
+    env:
+      # The app shows which edition it is (src/lib/version.ts).
+      NEXMIO_EDITION: preview
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: apt-get update && apt-get install -y --no-install-recommends rpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The AI engine is part of the package; --smoke fails the build if it cannot start.
+      - run: pnpm engine:fetch linux --smoke
+
+      - run: pnpm tauri build --bundles deb,rpm --config src-tauri/tauri.preview.conf.json
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: nexmio-work-preview-linux
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+          if-no-files-found: error
