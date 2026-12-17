@@ -818,6 +818,84 @@ pub fn set_step_note(content: &str, line: u32, key: &str, text: &str) -> AppResu
     Ok(lines.join("\n"))
 }
 
+/// The longest note shown in a log line; a longer one is cut with an ellipsis.
+const LOG_NOTE_MAX: usize = 120;
+
+/// The task a step belongs to, and the step.
+fn owner_of_step(tasks: &[Task], line: u32, key: &str) -> Option<(Task, TaskStep)> {
+    tasks.iter().find_map(|t| {
+        t.steps
+            .iter()
+            .find(|s| s.line == line && s.key == key)
+            .map(|s| (t.clone(), s.clone()))
+    })
+}
+
+/// A note on one line, cut after `LOG_NOTE_MAX` characters.
+fn short_note(text: &str) -> String {
+    let one = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if one.chars().count() <= LOG_NOTE_MAX {
+        return one;
+    }
+    let cut: String = one.chars().take(LOG_NOTE_MAX).collect();
+    format!("{}…", cut.trim_end())
+}
+
+/// Sets the note of a step like `set_step_note`, and writes a dated line in the log of the task
+/// the step belongs to ("Step "x": note added — text"), in the same text. Nothing is logged when
+/// the note does not change.
+pub fn set_step_note_logged(
+    content: &str,
+    line: u32,
+    key: &str,
+    text: &str,
+    date: &str,
+) -> AppResult<String> {
+    let Some((task, step)) = owner_of_step(&parse("", content), line, key) else {
+        return Err(conflict());
+    };
+    let new = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let out = set_step_note(content, line, key, &new)?;
+    if new == step.note {
+        return Ok(out);
+    }
+    let name = &step.text;
+    let entry = match (step.note.is_empty(), new.is_empty()) {
+        (_, true) => format!("Step \u{201c}{name}\u{201d}: note removed"),
+        (true, false) => format!(
+            "Step \u{201c}{name}\u{201d}: note added \u{2014} {}",
+            short_note(&new)
+        ),
+        (false, false) => format!(
+            "Step \u{201c}{name}\u{201d}: note changed \u{2014} {}",
+            short_note(&new)
+        ),
+    };
+    add_log(&out, task.line, &task.key, date, &entry)
+}
+
+/// Ticks or unticks a task or a step like `set_done`. For a step it also writes a dated line in
+/// the log of its task ("Step "x": done" or "reopened"). Nothing is logged for a step that
+/// already is as asked.
+pub fn set_done_logged(
+    content: &str,
+    line: u32,
+    key: &str,
+    done: bool,
+    date: &str,
+) -> AppResult<String> {
+    let out = set_done(content, line, key, done)?;
+    let Some((task, step)) = owner_of_step(&parse("", content), line, key) else {
+        return Ok(out);
+    };
+    if step.done == done {
+        return Ok(out);
+    }
+    let what = if done { "done" } else { "reopened" };
+    let entry = format!("Step \u{201c}{}\u{201d}: {what}", step.text);
+    add_log(&out, task.line, &task.key, date, &entry)
+}
+
 /// Moves a task (with its note, steps and log) or a step one place up or down, past the task or
 /// step next to it. The lines between two tasks (blank lines) stay where they are. Nothing
 /// changes at the top or bottom.
@@ -1473,5 +1551,115 @@ mod tests {
             added,
             "- [ ] Move\n  - [ ] Quotes\n    From B\n  - [ ] Date\n"
         );
+    }
+
+    const LOGGED: &str = "- [ ] Test the VPN\n  - [ ] Install the client\n  - [x] Check the licence\n  - 2026-12-15 Left off: waiting\n";
+
+    fn step_of(content: &str, text: &str) -> (Task, TaskStep) {
+        let tasks = parse("N.md", content);
+        let t = tasks[0].clone();
+        let s = t.steps.iter().find(|s| s.text == text).unwrap().clone();
+        (t, s)
+    }
+
+    #[test]
+    fn a_step_note_is_added_changed_and_removed_with_a_line_in_the_log() {
+        let (_, s) = step_of(LOGGED, "Install the client");
+        let added =
+            set_step_note_logged(LOGGED, s.line, &s.key, "Version 4.2", "2026-12-17").unwrap();
+        let t = &parse("N.md", &added)[0];
+        assert_eq!(t.steps[0].note, "Version 4.2");
+        assert_eq!(t.log.last().unwrap().date, "2026-12-17");
+        assert_eq!(
+            t.log.last().unwrap().text,
+            "Step \u{201c}Install the client\u{201d}: note added \u{2014} Version 4.2"
+        );
+
+        let (_, s) = step_of(&added, "Install the client");
+        let changed =
+            set_step_note_logged(&added, s.line, &s.key, "Version 4.3", "2026-12-18").unwrap();
+        let t = &parse("N.md", &changed)[0];
+        assert!(t
+            .log
+            .last()
+            .unwrap()
+            .text
+            .contains("note changed \u{2014} Version 4.3"));
+        assert_eq!(t.log.len(), 3);
+
+        let (_, s) = step_of(&changed, "Install the client");
+        let removed = set_step_note_logged(&changed, s.line, &s.key, "  ", "2026-12-19").unwrap();
+        let t = &parse("N.md", &removed)[0];
+        assert_eq!(t.steps[0].note, "");
+        assert_eq!(
+            t.log.last().unwrap().text,
+            "Step \u{201c}Install the client\u{201d}: note removed"
+        );
+    }
+
+    #[test]
+    fn an_unchanged_step_note_writes_nothing() {
+        let (_, s) = step_of(LOGGED, "Install the client");
+        // No note and an empty one: nothing changes.
+        assert_eq!(
+            set_step_note_logged(LOGGED, s.line, &s.key, "", "2026-12-17").unwrap(),
+            LOGGED
+        );
+        let added = set_step_note_logged(LOGGED, s.line, &s.key, "Same", "2026-12-17").unwrap();
+        let (_, s) = step_of(&added, "Install the client");
+        // The same words, with other spaces, are the same note.
+        assert_eq!(
+            set_step_note_logged(&added, s.line, &s.key, "Same  ", "2026-12-18").unwrap(),
+            added
+        );
+    }
+
+    #[test]
+    fn a_long_step_note_is_cut_in_the_log_only() {
+        let (_, s) = step_of(LOGGED, "Install the client");
+        let long = "word ".repeat(60);
+        let out = set_step_note_logged(LOGGED, s.line, &s.key, &long, "2026-12-17").unwrap();
+        let t = &parse("N.md", &out)[0];
+        assert_eq!(t.steps[0].note, long.trim());
+        let line = &t.log.last().unwrap().text;
+        assert!(line.ends_with('\u{2026}'));
+        assert!(line.chars().count() < 190, "{line}");
+    }
+
+    #[test]
+    fn ticking_and_unticking_a_step_writes_a_line_in_the_log() {
+        let (_, s) = step_of(LOGGED, "Install the client");
+        let done = set_done_logged(LOGGED, s.line, &s.key, true, "2026-12-17").unwrap();
+        let t = &parse("N.md", &done)[0];
+        assert!(t.steps[0].done);
+        assert_eq!(
+            t.log.last().unwrap().text,
+            "Step \u{201c}Install the client\u{201d}: done"
+        );
+        let (_, s) = step_of(&done, "Install the client");
+        let open = set_done_logged(&done, s.line, &s.key, false, "2026-12-18").unwrap();
+        let t = &parse("N.md", &open)[0];
+        assert!(!t.steps[0].done);
+        assert!(t.log.last().unwrap().text.ends_with(": reopened"));
+        // Ticking a step that is ticked already writes nothing more.
+        let (_, s) = step_of(&done, "Install the client");
+        assert_eq!(
+            set_done_logged(&done, s.line, &s.key, true, "2026-12-18").unwrap(),
+            done
+        );
+    }
+
+    #[test]
+    fn ticking_a_task_itself_does_not_touch_its_log() {
+        let task = parse("N.md", LOGGED)[0].clone();
+        let out = set_done_logged(LOGGED, task.line, &task.key, true, "2026-12-17").unwrap();
+        assert_eq!(out, set_done(LOGGED, task.line, &task.key, true).unwrap());
+    }
+
+    #[test]
+    fn a_step_edit_with_an_old_key_is_refused_and_logs_nothing() {
+        let (_, s) = step_of(LOGGED, "Install the client");
+        assert!(set_step_note_logged(LOGGED, s.line, "000000000000", "x", "2026-12-17").is_err());
+        assert!(set_done_logged(LOGGED, s.line, "000000000000", true, "2026-12-17").is_err());
     }
 }

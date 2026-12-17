@@ -8,6 +8,14 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
+### Added
+
+- **Move a task to another epic.** A task that is in an epic can now be moved to another one with **Move to another epic** in the quick look and on the task page. Its steps, notes and log go with it.
+
+### Changed
+
+- **A step leaves a line in the log.** Writing, changing or removing the note on a step, and ticking or unticking a step, add a dated line to the task's log, for example `Step "Install the client": note added — …`. You can see when a step was worked on.
+
 ## [1.1.1] - 2026-12-02
 
 ### Changed

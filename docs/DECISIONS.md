@@ -119,6 +119,7 @@ See `src/features/tasks/CLAUDE.md` for the file format and the area. Beyond it:
 - TEMPORARY since 0.23: the move of old pins and `for:`/`after:` words into `meta.json` (`meta::migrate`, `MetaMigrationDialog`) is still in the code and should be removed.
 - Look back is read, never stored; a week is Monday to Sunday, this week ends today (`lib/lookBack.ts`).
 - A step has one note of one line: plain text under the step, indented more than it, so any Markdown editor reads it. It moves and goes with the step; the task's note never touches it.
+- A task can be moved to any other epic (`MoveToEpic`, `task_move_to`; also from Loose tasks). A step's note and a step's tick write a dated line in the task's own log (`set_step_note_logged`, `set_done_logged`, in the same write as the change; a change that changes nothing writes nothing; a note is cut to 120 characters in the log line only). Ticking a task itself still writes its status history in `.vault/meta.json`, not a log line.
 
 ## Ideas and capture
 

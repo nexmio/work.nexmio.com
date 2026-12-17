@@ -282,7 +282,9 @@ pub async fn task_set_done(
     done: bool,
 ) -> Result<Vec<Task>, AppError> {
     let v = state.current_vault()?;
-    let list = edit_note(&v, &path, |c| tasks::set_done(c, line, &key, done))?;
+    let list = edit_note(&v, &path, |c| {
+        tasks::set_done_logged(c, line, &key, done, &today())
+    })?;
     // The day a task was ticked or unticked goes in its history, so Look back can find it.
     if let Some(t) = list.iter().find(|t| t.line == line && t.done == done) {
         let today = chrono::Local::now().format("%Y-%m-%d").to_string();
@@ -536,7 +538,9 @@ pub async fn task_set_step_note(
     text: String,
 ) -> Result<Vec<Task>, AppError> {
     let v = state.current_vault()?;
-    let list = edit_note(&v, &path, |c| tasks::set_step_note(c, line, &key, &text))?;
+    let list = edit_note(&v, &path, |c| {
+        tasks::set_step_note_logged(c, line, &key, &text, &today())
+    })?;
     trace_worked(&state, &v, &list, line);
     Ok(list)
 }
