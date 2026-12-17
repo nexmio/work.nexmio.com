@@ -40,6 +40,8 @@ jobs:
     env:
       # The app shows which edition it is (src/lib/version.ts).
       NEXMIO_EDITION: preview
+      # linuxdeploy (it makes the AppImage) is itself an AppImage: no FUSE in a container.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +52,7 @@ jobs:
       # The AI engine is part of the package; --smoke fails the build if it cannot start.
       - run: pnpm engine:fetch linux --smoke
 
-      - run: pnpm tauri build --bundles deb,rpm --config src-tauri/tauri.preview.conf.json
+      - run: pnpm tauri build --bundles deb,rpm,appimage --config src-tauri/tauri.preview.conf.json
 
       - uses: actions/upload-artifact@v3
         with:
@@ -58,6 +60,7 @@ jobs:
           path: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
 
       # A pre-release on the local Forgejo with the version and the packages, so it can be seen
@@ -70,4 +73,4 @@ jobs:
           SHA: ${{ github.sha }}
           BRANCH: ${{ github.ref_name }}
           RUN: ${{ github.run_number }}
-        run: node scripts/forgejo/make-release.mjs src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm
+        run: node scripts/forgejo/make-release.mjs src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm src-tauri/target/release/bundle/appimage/*.AppImage

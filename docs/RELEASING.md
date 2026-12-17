@@ -52,7 +52,7 @@ A bug found in **Preview** while you work on a feature is fixed on `main` like a
 
 ## Test builds on the local Forgejo
 
-Before anything goes to GitHub, the work can be checked and built on the local Forgejo: every push runs the checks (`.forgejo/workflows/test-build.yml`), and **Actions → Run workflow** makes a Linux Preview package (deb and rpm) to download from the run and try. The build also makes a pre-release on the Forgejo with the version (shown in the app as `v1.1.1+<commit>`), what is new since the last release, and the packages; its tag is `test-<version>-<commit>-r<run>`, never `v…`, so it can never start a release on GitHub. Windows and the Store package cannot be built there; GitHub makes them when the branch or the tag is pushed to `origin`.
+Before anything goes to GitHub, the work can be checked and built on the local Forgejo: every push runs the checks (`.forgejo/workflows/test-build.yml`), and **Actions → Run workflow** makes a Linux Preview package (deb, rpm and AppImage) to download from the run and try. The build also makes a pre-release on the Forgejo with the version (shown in the app as `v1.1.1+<commit>`), what is new since the last release, and the packages; its tag is `test-<version>-<commit>-r<run>`, never `v…`, so it can never start a release on GitHub. Windows and the Store package cannot be built there; GitHub makes them when the branch or the tag is pushed to `origin`.
 
 ## What the workflows do
 
