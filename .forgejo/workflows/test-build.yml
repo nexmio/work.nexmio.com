@@ -35,6 +35,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ci
+    permissions:
+      contents: write
     env:
       # The app shows which edition it is (src/lib/version.ts).
       NEXMIO_EDITION: preview
@@ -57,3 +59,15 @@ jobs:
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/rpm/*.rpm
           if-no-files-found: error
+
+      # A pre-release on the local Forgejo with the version and the packages, so it can be seen
+      # which version was made. The tag starts with test-, never v (GitHub builds only v tags).
+      - name: Make a release
+        env:
+          FORGEJO_API: http://localhost:3000/api/v1
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          RUN: ${{ github.run_number }}
+        run: node scripts/forgejo/make-release.mjs src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm
