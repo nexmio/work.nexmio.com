@@ -202,6 +202,7 @@ See `src/features/chat/CLAUDE.md`. Beyond it:
 ## Build and docs
 
 - A local Forgejo can check and build before anything goes to GitHub: `.forgejo/workflows/test-build.yml` (read by Forgejo, ignored by GitHub, so `.github/` is unchanged) runs `pnpm check` on every push and, started by hand, makes a Linux Preview package and a Forgejo pre-release (tag `test-<version>-<commit>-r<run>`, never `v…`) to download. Windows and the Store package are built only by GitHub.
+- A test build has the version of the work being tested, changed with `pnpm release:bump` when there is something new to try (not for every feature), and `.forgejo/what-to-try.md` lists what to try. Only the newest three Forgejo test releases are kept (older ones and their `test-` tags are deleted by `scripts/forgejo/make-release.mjs`), and the packages are only on the release, not also as an artifact.
 - Versions: `package.json` is the source; a test keeps the other places equal; builds show `+<commit>` and `.dirty`.
 - Two lines: `main` is Preview; Stable is a Preview the owner makes Stable; a fix for Stable is a `hotfix/X.Y.Z` branch from the Stable tag, cherry-picked to `main` and never merged (`docs/RELEASING.md`).
 - Version numbers follow Semantic Versioning, with small adjustments of what is there counted as patch; `main` may release a patch (since 1.1), and a number is used once.

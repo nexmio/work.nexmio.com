@@ -4,7 +4,8 @@ name: Local check and test build
 # ignores this folder, so the workflows in .github/ are unchanged. The test build is Linux only; the
 # Windows installer and the Store package are built by GitHub (docs/RELEASING.md).
 #
-# Forgejo takes upload-artifact@v3 only (not v4, which GitHub uses).
+# The packages are kept on the release (not a second copy as an artifact), and only the newest three
+# test releases are kept.
 
 on:
   push:
@@ -53,15 +54,6 @@ jobs:
       - run: pnpm engine:fetch linux --smoke
 
       - run: pnpm tauri build --bundles deb,rpm,appimage --config src-tauri/tauri.preview.conf.json
-
-      - uses: actions/upload-artifact@v3
-        with:
-          name: nexmio-work-preview-linux
-          path: |
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/rpm/*.rpm
-            src-tauri/target/release/bundle/appimage/*.AppImage
-          if-no-files-found: error
 
       # A pre-release on the local Forgejo with the version and the packages, so it can be seen
       # which version was made. The tag starts with test-, never v (GitHub builds only v tags).

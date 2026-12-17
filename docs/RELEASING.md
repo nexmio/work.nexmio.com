@@ -54,6 +54,10 @@ A bug found in **Preview** while you work on a feature is fixed on `main` like a
 
 Before anything goes to GitHub, the work can be checked and built on the local Forgejo: every push runs the checks (`.forgejo/workflows/test-build.yml`), and **Actions → Run workflow** makes a Linux Preview package (deb, rpm and AppImage) to download from the run and try. The build also makes a pre-release on the Forgejo with the version (shown in the app as `v1.1.1+<commit>`), what is new since the last release, and the packages; its tag is `test-<version>-<commit>-r<run>`, never `v…`, so it can never start a release on GitHub. Windows and the Store package cannot be built there; GitHub makes them when the branch or the tag is pushed to `origin`.
 
+**The version of a test build.** The version in the app (`v1.2.0+<commit>`) is changed with `pnpm release:bump` when there is something new to test, not for every feature: several changes made over time go into the same version, and the part after `+` tells the builds apart. The work on a version is listed under its own heading in `CHANGELOG.md`, and `.forgejo/what-to-try.md` says what to try; both are put in the text of the Forgejo release.
+
+**Only three are kept.** Each build makes a pre-release `test-<version>-<commit>-r<run>` with the packages; the script deletes older ones (and their tags) so only the newest three are on disk. The tags start with `test-`, never `v`, so GitHub never builds from them.
+
 ## What the workflows do
 
 - `release.yml` (a tag): `prepare` checks the tag and whether it is on `main` (a tag on a hotfix branch builds nothing: it waits for Release Stable), makes the texts (`scripts/release/notes.mjs`: the GitHub text, the Store's "What's new" and the Store listing from `docs/STORE-LISTING.md`) and a draft release; `preview` builds (`.github/workflows/build.yml`, edition `preview`) and adds the files; `publish-preview` publishes the pre-release.

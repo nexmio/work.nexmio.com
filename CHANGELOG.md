@@ -8,6 +8,8 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
 ### Added
 
 - **Move a task to another epic.** Right-click a task and choose **Move to another epic…** to put it in another epic. Its steps, notes and log go with it.
