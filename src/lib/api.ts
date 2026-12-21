@@ -109,6 +109,9 @@ export const api = {
   getTreeOrder: () => call<TreeOrder>("get_tree_order"),
   getEpicOrder: () => call<string[]>("get_epic_order"),
   setEpicOrder: (epics: string[]) => call<undefined>("set_epic_order", { epics }),
+  getEpicsKeptOpen: () => call<string[]>("get_epics_kept_open"),
+  epicSetKeepOpen: (path: string, on: boolean) =>
+    call<undefined>("epic_set_keep_open", { path, on }),
   setFolderOrder: (folder: string, names: string[]) =>
     call<undefined>("set_folder_order", { folder, names }),
   openDevtools: () => call<undefined>("open_devtools"),

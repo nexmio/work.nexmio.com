@@ -68,6 +68,10 @@ pub struct Meta {
     pub schema_version: u32,
     /// The pinned notes, by path.
     pub pinned: Vec<String>,
+    /// The epics kept open for ongoing tasks, by path: they are not counted as done when every
+    /// task in them is done.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub keep_open: Vec<String>,
     /// The tasks that have something kept, by `task_ref`.
     pub tasks: BTreeMap<String, TaskMeta>,
     /// Tags made in Your tags before anything has them. A tag in use needs no entry here.
@@ -115,6 +119,9 @@ fn write(root: &Path, mut meta: Meta) -> AppResult<()> {
     meta.tags.sort();
     meta.tags.dedup();
     meta.pinned.truncate(MAX_PINNED);
+    meta.keep_open.sort();
+    meta.keep_open.dedup();
+    meta.keep_open.truncate(MAX_PINNED);
     meta.tasks.retain(|_, t| !t.is_empty());
     meta.tables.retain(|_, t| !t.is_empty());
     for t in meta.tasks.values_mut() {
@@ -123,6 +130,7 @@ fn write(root: &Path, mut meta: Meta) -> AppResult<()> {
     }
     let abs = paths::resolve_internal(root, FILE)?;
     let nothing = meta.pinned.is_empty()
+        && meta.keep_open.is_empty()
         && meta.tasks.is_empty()
         && meta.tags.is_empty()
         && meta.tables.is_empty();
@@ -315,7 +323,7 @@ fn moved_ref(task: &str, from: &str, to: &str) -> Option<String> {
 pub fn rename_path(root: &Path, from: &str, to: &str) -> bool {
     change(root, |m| {
         let mut changed = false;
-        for p in &mut m.pinned {
+        for p in m.pinned.iter_mut().chain(m.keep_open.iter_mut()) {
             if let Some(n) = moved(p, from, to) {
                 *p = n;
                 changed = true;
@@ -423,6 +431,30 @@ pub fn set_pinned(root: &Path, path: &str, on: bool) -> AppResult<()> {
         }
     })
     .map(|_| ())
+}
+
+/// Keeps an epic open for ongoing tasks, or lets it count as done when all its tasks are.
+pub fn set_keep_open(root: &Path, path: &str, on: bool) -> AppResult<()> {
+    change(root, |m| {
+        let had = m.keep_open.iter().any(|p| p == path);
+        match (on, had) {
+            (true, false) => {
+                m.keep_open.push(path.to_string());
+                true
+            }
+            (false, true) => {
+                m.keep_open.retain(|p| p != path);
+                true
+            }
+            _ => false,
+        }
+    })
+    .map(|_| ())
+}
+
+/// The epics kept open for ongoing tasks (note paths).
+pub fn keep_open(root: &Path) -> Vec<String> {
+    load(root).keep_open
 }
 
 /// Whether a note is pinned.
@@ -610,5 +642,40 @@ mod tests {
         let h = &load(d.path()).tasks["A#T"].history;
         assert_eq!(h.len(), MAX_HISTORY);
         assert_eq!(h.last().unwrap().text, format!("line {}", MAX_HISTORY + 4));
+    }
+
+    #[test]
+    fn an_epic_kept_open_is_kept_follows_a_move_and_is_let_go() {
+        let d = tempfile::tempdir().unwrap();
+        assert!(keep_open(d.path()).is_empty());
+        set_keep_open(d.path(), "Tasks/Acme.md", false).unwrap();
+        assert!(
+            !d.path().join(".vault/meta.json").exists(),
+            "nothing to keep, no file"
+        );
+        set_keep_open(d.path(), "Tasks/Acme.md", true).unwrap();
+        set_keep_open(d.path(), "Tasks/Acme.md", true).unwrap();
+        assert_eq!(keep_open(d.path()), vec!["Tasks/Acme.md"]);
+        assert!(rename_path(
+            d.path(),
+            "Tasks/Acme.md",
+            "Tasks/Acme support.md"
+        ));
+        assert_eq!(keep_open(d.path()), vec!["Tasks/Acme support.md"]);
+        set_keep_open(d.path(), "Tasks/Acme support.md", false).unwrap();
+        assert!(keep_open(d.path()).is_empty());
+    }
+
+    #[test]
+    fn an_old_file_without_keep_open_still_reads() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join(".vault")).unwrap();
+        std::fs::write(
+            d.path().join(".vault/meta.json"),
+            r#"{"schemaVersion":1,"pinned":["A.md"],"tasks":{},"tags":[]}"#,
+        )
+        .unwrap();
+        assert!(keep_open(d.path()).is_empty());
+        assert!(is_pinned(d.path(), "A.md"));
     }
 }

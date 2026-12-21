@@ -33,3 +33,21 @@ pub async fn set_epic_order(
 ) -> Result<(), AppError> {
     order::set_epics(&state.current_vault()?.root, &epics)
 }
+
+/// The epics kept open for ongoing tasks (note paths).
+#[tauri::command]
+pub async fn get_epics_kept_open(state: State<'_, AppState>) -> Result<Vec<String>, AppError> {
+    Ok(crate::meta::keep_open(&state.current_vault()?.root))
+}
+
+/// Keeps an epic open for ongoing tasks, or lets it count as done when all its tasks are.
+#[tauri::command]
+pub async fn epic_set_keep_open(
+    state: State<'_, AppState>,
+    path: String,
+    on: bool,
+) -> Result<(), AppError> {
+    let v = state.current_vault()?;
+    crate::vault::paths::resolve(&v.root, &path, None)?;
+    crate::meta::set_keep_open(&v.root, &path, on)
+}

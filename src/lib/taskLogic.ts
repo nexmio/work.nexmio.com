@@ -52,8 +52,10 @@ export interface EpicGroup {
   /** Tasks that are done or dropped. */
   done: number;
   total: number;
-  /** Every task is done: the epic counts as done. */
+  /** Every task is done: the epic counts as done (never while it is kept open). */
   allDone: boolean;
+  /** The epic is kept open for ongoing tasks, so it stays among the open ones. */
+  keepOpen: boolean;
   /** The day the first of its tasks was made (`made:`), if any task has one. */
   made: string | null;
 }
@@ -75,6 +77,7 @@ export function epicGroups(
   tasks: readonly Task[],
   epics: readonly { path: string; title: string; source: string | null }[],
   order: readonly string[] = [],
+  keepOpen: readonly string[] = [],
 ): EpicGroup[] {
   const byPath = new Map<string, Task[]>();
   for (const t of tasks) byPath.set(t.path, [...(byPath.get(t.path) ?? []), t]);
@@ -96,7 +99,8 @@ export function epicGroups(
       tasks: list,
       done,
       total: list.length,
-      allDone: list.length > 0 && done === list.length,
+      allDone: list.length > 0 && done === list.length && !keepOpen.includes(path),
+      keepOpen: keepOpen.includes(path),
       made: dates.length > 0 ? dates.reduce((a, b) => (a < b ? a : b)) : null,
     };
   };

@@ -23,6 +23,7 @@ import {
   ALL_AREA,
   epicGroups,
   groupHasTag,
+  isOpen,
   LOOSE_AREA,
   pickArea,
   usedTags,
@@ -57,6 +58,7 @@ export function TasksPanel() {
   const tasks = useTaskStore((s) => s.tasks);
   const epics = useTaskStore((s) => s.epics);
   const epicOrder = useTaskStore((s) => s.epicOrder);
+  const keepOpen = useTaskStore((s) => s.keepOpen);
   const chosen = useTaskStore((s) => s.chosenArea);
   const tag = useTaskStore((s) => s.tagFilter);
   const loaded = useTaskStore((s) => s.loaded);
@@ -73,7 +75,10 @@ export function TasksPanel() {
     useTaskStore.getState().restoreArea();
   }, [vaultPath]);
 
-  const all = useMemo(() => epicGroups(tasks, epics, epicOrder), [tasks, epics, epicOrder]);
+  const all = useMemo(
+    () => epicGroups(tasks, epics, epicOrder, keepOpen),
+    [tasks, epics, epicOrder, keepOpen],
+  );
   const groups = all.filter((g) => g.adopted);
   const loose = all.filter((g) => !g.adopted);
   const looseCount = loose.reduce((n, g) => n + g.tasks.filter((t) => !t.done).length, 0);
@@ -112,10 +117,16 @@ export function TasksPanel() {
               </span>
             </span>
             <Bar done={g.done} total={g.total} />
-            {g.tasks.some((t) => !t.done && t.status === "doing") && (
+            {g.tasks.some((t) => !t.done && t.status === "doing") ? (
               <span className="text-xs text-muted-foreground">
                 {g.tasks.filter((t) => !t.done && t.status === "doing").length} working on
               </span>
+            ) : (
+              g.keepOpen && (
+                <span className="text-xs text-muted-foreground">
+                  Ongoing{g.tasks.some((t) => isOpen(t)) ? "" : " · nothing open"}
+                </span>
+              )
             )}
           </PlainButton>
         </ContextMenuTrigger>

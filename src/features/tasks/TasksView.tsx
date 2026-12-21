@@ -106,6 +106,7 @@ export function TasksView() {
   const tasks = useTaskStore((s) => s.tasks);
   const epics = useTaskStore((s) => s.epics);
   const epicOrder = useTaskStore((s) => s.epicOrder);
+  const keepOpen = useTaskStore((s) => s.keepOpen);
   const loaded = useTaskStore((s) => s.loaded);
   const chosen = useTaskStore((s) => s.chosenArea);
   const tagFilter = useTaskStore((s) => s.tagFilter);
@@ -125,7 +126,10 @@ export function TasksView() {
     useTaskStore.getState().restoreArea();
   }, [vaultPath]);
 
-  const all = useMemo(() => epicGroups(tasks, epics, epicOrder), [tasks, epics, epicOrder]);
+  const all = useMemo(
+    () => epicGroups(tasks, epics, epicOrder, keepOpen),
+    [tasks, epics, epicOrder, keepOpen],
+  );
   const groups = all.filter((g) => g.adopted);
   const loose = all.filter((g) => !g.adopted);
   const current = pickArea(groups, loose.length > 0, chosen);
@@ -287,7 +291,9 @@ export function TasksView() {
         <PlanOfEpic from={g.source === null ? null : resolver.resolve(g.source)} />
         {open === 0 && g.tasks.length > 0 && (
           <p className="rounded-xl border bg-card p-4 text-base">
-            Everything in this epic is done.
+            {g.keepOpen
+              ? "Nothing open. Add a task when the next one comes in."
+              : "Everything in this epic is done."}
           </p>
         )}
         {part("Working on", lists.working)}

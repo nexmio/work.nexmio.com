@@ -7,6 +7,7 @@ const apiMock = vi.hoisted(() => ({
   listTasks: vi.fn(),
   listEpics: vi.fn(),
   getEpicOrder: vi.fn(() => Promise.resolve([])),
+  getEpicsKeptOpen: vi.fn((): Promise<string[]> => Promise.resolve([])),
   epicCreate: vi.fn(),
 }));
 vi.mock("@/lib/api", () => ({
@@ -79,6 +80,14 @@ describe("TasksPanel", () => {
     expect(screen.queryByRole("button", { name: /Beta/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Finished epics · 1" }));
     expect(screen.getByRole("button", { name: /Beta/ })).toBeInTheDocument();
+  });
+
+  it("keeps an epic open for ongoing tasks among the open ones, also when all its tasks are done", async () => {
+    apiMock.getEpicsKeptOpen.mockResolvedValue(["Tasks/B.md"]);
+    render(<TasksPanel />);
+    const beta = await screen.findByRole("button", { name: /Beta/ });
+    expect(beta).toHaveTextContent("Ongoing · nothing open");
+    expect(screen.queryByRole("button", { name: /Finished epics/ })).toBeNull();
   });
 
   it("chooses an epic, keeps the choice and shows the task list", async () => {

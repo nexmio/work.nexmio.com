@@ -7,6 +7,7 @@ const apiMock = vi.hoisted(() => ({
   listTasks: vi.fn(() => Promise.resolve([])),
   listEpics: vi.fn(() => Promise.resolve([])),
   getEpicOrder: vi.fn(() => Promise.resolve([])),
+  getEpicsKeptOpen: vi.fn(() => Promise.resolve([])),
   taggedNotes: vi.fn(() => Promise.resolve([])),
 }));
 vi.mock("@/lib/api", () => ({

@@ -608,9 +608,10 @@ export function EpicsWidget() {
   const tasks = useTaskStore((s) => s.tasks);
   const epics = useTaskStore((s) => s.epics);
   const order = useTaskStore((s) => s.epicOrder);
+  const keepOpen = useTaskStore((s) => s.keepOpen);
   const groups = useMemo(
-    () => epicGroups(tasks, epics, order).filter((g) => g.adopted && !g.allDone),
-    [tasks, epics, order],
+    () => epicGroups(tasks, epics, order, keepOpen).filter((g) => g.adopted && !g.allDone),
+    [tasks, epics, order, keepOpen],
   );
   if (groups.length === 0) return <Empty>No open epics.</Empty>;
   return (

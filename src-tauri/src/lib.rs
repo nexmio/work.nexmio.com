@@ -248,6 +248,8 @@ pub fn run() {
             commands::order::set_folder_order,
             commands::order::get_epic_order,
             commands::order::set_epic_order,
+            commands::order::get_epics_kept_open,
+            commands::order::epic_set_keep_open,
             commands::external::open_external,
             commands::images::add_images,
             commands::images::image_usage,

@@ -68,6 +68,16 @@ describe("epicGroups", () => {
     expect(b?.tasks.map((t) => t.title)).toEqual(["First", "Second"]);
     expect(b?.made).toBe("2026-10-12");
   });
+
+  it("does not count an epic as done while it is kept open for ongoing tasks", () => {
+    const tasks = [task({ path: "Tasks/A.md", title: "One", done: true })];
+    const epics = [{ path: "Tasks/A.md", title: "A", source: null }];
+    expect(epicGroups(tasks, epics)[0]?.allDone).toBe(true);
+    const kept = epicGroups(tasks, epics, [], ["Tasks/A.md"])[0];
+    expect(kept?.allDone).toBe(false);
+    expect(kept?.keepOpen).toBe(true);
+    expect(kept?.done).toBe(1);
+  });
 });
 
 describe("stepsFromAnswer", () => {

@@ -52,6 +52,10 @@ interface TaskState {
   load: () => Promise<void>;
   /** The epics in the order the user chose (note paths), from the vault. */
   epicOrder: string[];
+  /** The epics kept open for ongoing tasks (note paths): they never count as done. */
+  keepOpen: string[];
+  /** Keeps an epic open for ongoing tasks, or lets it count as done again. */
+  setKeepOpen: (path: string, on: boolean) => Promise<void>;
   /** Moves an epic one place up or down among `shown` (the epics in the order on screen). */
   moveEpic: (path: string, up: boolean, shown: readonly string[]) => Promise<void>;
   /** Moves a task (with its steps) or a step one place up or down in its note. */
@@ -318,12 +322,13 @@ export const useTaskStore = create<TaskState>((set, get) => {
         set({ loading: true });
         try {
           await flushPendingWrites();
-          const [tasks, epics, epicOrder] = await Promise.all([
+          const [tasks, epics, epicOrder, keepOpen] = await Promise.all([
             api.listTasks(),
             api.listEpics(),
             api.getEpicOrder().catch(() => [] as string[]),
+            api.getEpicsKeptOpen().catch(() => [] as string[]),
           ]);
-          set({ tasks, epics, epicOrder, loaded: true });
+          set({ tasks, epics, epicOrder, keepOpen, loaded: true });
         } catch (e) {
           reportError(e);
         } finally {
@@ -344,6 +349,21 @@ export const useTaskStore = create<TaskState>((set, get) => {
       return next;
     },
     epicOrder: [],
+    keepOpen: [],
+    setKeepOpen: async (path, on) => {
+      const before = get().keepOpen;
+      set({
+        keepOpen: on
+          ? [...before.filter((p) => p !== path), path]
+          : before.filter((p) => p !== path),
+      });
+      try {
+        await api.epicSetKeepOpen(path, on);
+      } catch (e) {
+        set({ keepOpen: before });
+        reportError(e);
+      }
+    },
     moveEpic: async (path, up, shown) => {
       const list = shown.filter((p) => p !== INBOX_PATH);
       const i = list.indexOf(path);

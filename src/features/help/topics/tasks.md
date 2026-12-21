@@ -31,6 +31,8 @@ A page shows **3 tasks** in its header when tasks belong to it: tasks whose line
 
 ### Epics
 
+**Keep an epic open.** An epic is done when all its tasks are done, and then it moves to **Finished epics**. For a customer or a project where tasks keep coming, open the epic and turn on **Keep open for ongoing tasks** under **Settings**. The epic stays among the open ones and says **Ongoing**, and you add the next task as it comes in. Turn it off to let the epic finish.
+
 The epics of a project stand under the project's name at the left, the others under **Other epics**. An epic made for a plan says **Part of the plan “…”** above its tasks, with **Open the plan**. **More** has New epic, Rename, Open the page, Open the epic page, Move this epic up or down and Delete.
 
 **Put things in your own order.** Hold the mouse over an epic, a task or a step: the small arrows move it one place up or down (or press **Alt+↑** / **Alt+↓** on it). A task moves with its steps, page and log, and keeps its place in the page, so the file has the same order. The order of the epics is kept in the vault.

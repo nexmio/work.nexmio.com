@@ -10,6 +10,7 @@ import { InlineEdit, RowActions } from "@/components/RowActions";
 import { Trail } from "@/components/Trail";
 import { ViewHeader } from "@/components/ViewHeader";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { epicGroups, isOpen, noteName, openThenDone } from "@/lib/taskLogic";
 import { useAiBlocked } from "@/lib/useAiBlocked";
@@ -25,6 +26,7 @@ export function EpicPage() {
   const tasks = useTaskStore((s) => s.tasks);
   const epics = useTaskStore((s) => s.epics);
   const epicOrder = useTaskStore((s) => s.epicOrder);
+  const keepOpen = useTaskStore((s) => s.keepOpen);
   const epicPath = useTaskStore((s) => s.epicPath);
   const resolver = useVaultStore((s) => s.resolver);
   const projects = useVaultStore((s) => s.projects);
@@ -34,8 +36,8 @@ export function EpicPage() {
   const [renaming, setRenaming] = useState(false);
   const epic = epics.find((e) => e.path === epicPath);
   const group = useMemo(
-    () => epicGroups(tasks, epics, epicOrder).find((g) => g.path === epicPath) ?? null,
-    [tasks, epics, epicOrder, epicPath],
+    () => epicGroups(tasks, epics, epicOrder, keepOpen).find((g) => g.path === epicPath) ?? null,
+    [tasks, epics, epicOrder, keepOpen, epicPath],
   );
   const back = {
     label: "Tasks",
@@ -179,7 +181,32 @@ export function EpicPage() {
             <span className="grow" />
             <EpicProgress group={group} />
             {group.allDone && <span className="text-xs font-semibold text-success">Done</span>}
+            {group.keepOpen && (
+              <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                Ongoing
+              </span>
+            )}
           </div>
+
+          <section aria-label="Settings" className="rounded-lg border bg-muted/30 p-3">
+            <h3 className="section-label pb-1">Settings</h3>
+            <label className="flex items-start gap-2.5 text-sm">
+              <Checkbox
+                className="mt-1"
+                checked={group.keepOpen}
+                onChange={(e) => {
+                  void useTaskStore.getState().setKeepOpen(group.path, e.target.checked);
+                }}
+              />
+              <span>
+                <span className="font-medium">Keep open for ongoing tasks</span>
+                <span className="block text-xs text-muted-foreground">
+                  The epic stays among the open ones when all its tasks are done, so you can add the
+                  next one.
+                </span>
+              </span>
+            </label>
+          </section>
 
           <section aria-label="Tasks" className="rounded-lg border bg-card p-2">
             <h3 className="section-label px-2 pb-1 pt-1">Tasks</h3>

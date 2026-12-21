@@ -136,7 +136,12 @@ export function EpicLanes({
                   </span>
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {l.group.done} of {l.group.total} done
+                    {l.group.keepOpen && " · Ongoing"}
                   </span>
+                  {l.group.keepOpen &&
+                    l.lists.working.length + l.lists.next.length + l.lists.waiting.length === 0 && (
+                      <span className="text-xs text-muted-foreground">Nothing open</span>
+                    )}
                 </>
               )}
             </div>

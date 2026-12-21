@@ -4,4 +4,5 @@
 4. **The AI and connections.** In the chat ask "What is connected to Some page?". It should tell what the page links to, its epic and its tasks.
 5. **Move a task.** Right-click a task in an epic, choose **Move to another epic…**, pick another epic and press **Move**. Nothing about moving should show on the task itself.
 6. **Step note in the log.** Add, change and clear a step note, and tick and untick a step: the task's log gets a dated line for each.
-7. **First start after the update.** The first start rebuilds the search index once (a few seconds in a big vault). Search and links should work as before.
+7. **Keep an epic open.** Open an epic whose tasks are all done, turn on **Keep open for ongoing tasks** under **Settings**, and see it stay among the open epics (it says **Ongoing**). Add a task to it. Turn the setting off again.
+8. **First start after the update.** The first start rebuilds the search index once (a few seconds in a big vault). Search and links should work as before.

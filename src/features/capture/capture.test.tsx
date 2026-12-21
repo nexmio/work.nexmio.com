@@ -15,6 +15,7 @@ const apiMock = vi.hoisted(() => ({
   listTasks: vi.fn(),
   listEpics: vi.fn(),
   getEpicOrder: vi.fn(),
+  getEpicsKeptOpen: vi.fn(() => Promise.resolve([])),
   createNote: vi.fn(),
   writeNote: vi.fn(),
 }));

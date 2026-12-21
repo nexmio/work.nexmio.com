@@ -303,6 +303,8 @@ export async function launch({
         get_tree: () => tree,
         get_tree_order: () => ({ folders: {} }),
         get_epic_order: () => [],
+        get_epics_kept_open: () => [],
+        epic_set_keep_open: () => null,
         read_note: ({ path }) => ({ path, content: notes[path] ?? "", mtime: at }),
         write_note: ({ path, content }) => {
           notes[path] = content;
