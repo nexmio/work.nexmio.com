@@ -8,7 +8,7 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-17
+## [1.2.0] - 2026-12-21
 
 ### Added
 
