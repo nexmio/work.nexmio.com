@@ -9,7 +9,6 @@ const apiMock = vi.hoisted(() => ({
   listEpics: vi.fn(),
   deletePath: vi.fn(),
   epicSetDescription: vi.fn(),
-  epicSetKeepOpen: vi.fn(),
 }));
 vi.mock("@/lib/api", () => ({
   api: apiMock,
@@ -55,19 +54,6 @@ describe("EpicPage", () => {
       openNote: vi.fn().mockResolvedValue(undefined),
     });
     useUiStore.setState({ centerView: "epic", findTasksOpen: false });
-  });
-
-  it("keeps the epic open for ongoing tasks from a setting, and says it is ongoing", async () => {
-    apiMock.epicSetKeepOpen.mockResolvedValue(undefined);
-    useTaskStore.setState({ keepOpen: [] });
-    render(<EpicPage />);
-    const box = screen.getByRole("checkbox", { name: /Keep open for ongoing tasks/ });
-    expect(box).not.toBeChecked();
-    expect(screen.queryByText("Ongoing")).toBeNull();
-    await userEvent.setup().click(box);
-    expect(apiMock.epicSetKeepOpen).toHaveBeenCalledWith(epicNote, true);
-    expect(box).toBeChecked();
-    expect(screen.getByText("Ongoing")).toBeInTheDocument();
   });
 
   it("does not say Done for an epic kept open when all its tasks are done", () => {

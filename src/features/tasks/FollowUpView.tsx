@@ -40,40 +40,6 @@ const SORTS: readonly { id: FollowSort; label: string }[] = [
   { id: "epic", label: "Epic" },
 ];
 
-/** The two views of the task list: every epic in rows, and the follow-up list. */
-export function ViewSwitch({
-  follow,
-  onChange,
-}: {
-  follow: boolean;
-  onChange: (follow: boolean) => void;
-}) {
-  return (
-    <div role="group" aria-label="View" className="flex gap-1">
-      <Button
-        size="sm"
-        variant={follow ? "outline" : "default"}
-        aria-pressed={!follow}
-        onClick={() => {
-          onChange(false);
-        }}
-      >
-        All epics
-      </Button>
-      <Button
-        size="sm"
-        variant={follow ? "default" : "outline"}
-        aria-pressed={follow}
-        onClick={() => {
-          onChange(true);
-        }}
-      >
-        Follow up
-      </Button>
-    </div>
-  );
-}
-
 function Detail({ task }: { task: Task }) {
   return (
     <div className="flex flex-col gap-1.5 pb-3 pl-14 pr-4 text-sm">

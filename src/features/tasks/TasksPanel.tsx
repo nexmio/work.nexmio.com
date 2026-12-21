@@ -4,6 +4,7 @@ import {
   FileText,
   FolderKanban,
   History,
+  Hourglass,
   LayoutList,
   Plus,
   Timer,
@@ -21,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
 import {
   ALL_AREA,
+  FOLLOW_AREA,
   epicGroups,
   groupHasTag,
   isOpen,
@@ -202,6 +204,19 @@ export function TasksPanel() {
           }}
         >
           <LayoutList className="size-4" aria-hidden /> All epics
+        </PlainButton>
+        <PlainButton
+          type="button"
+          aria-current={on(FOLLOW_AREA)}
+          className={cn(
+            "mb-2 flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+            on(FOLLOW_AREA) && "bg-accent text-accent-foreground",
+          )}
+          onClick={() => {
+            choose(FOLLOW_AREA);
+          }}
+        >
+          <Hourglass className="size-4" aria-hidden /> Follow up
         </PlainButton>
         <h3 className="section-label px-2 pb-1">Choose an epic</h3>
         {loaded && open.length === 0 && loose.length === 0 && (

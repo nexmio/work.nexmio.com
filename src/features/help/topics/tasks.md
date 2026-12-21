@@ -23,7 +23,7 @@ Go to another area and back with **Tasks**, and you see the task or epic page yo
 
 ### Follow up
 
-Press **Follow up** next to **All epics** to see every open task in one list, with the ones left alone longest first. Each row shows the task's epic and when it was last touched (a step, a note, the status or the log counts). A task not touched for 14 days or more says "Not touched for 23 days". Press the arrow at the start of a row to see its steps and notes, or the title to open it. Choose **Working on**, **Waiting** or **To do** to see only those, **Not touched for** to hide tasks touched lately, and **Sort by** to change the order.
+Press **Follow up** in the left panel, under **All epics**, to see every open task in one list, with the ones left alone longest first. Each row shows the task's epic and when it was last touched (a step, a note, the status or the log counts). A task not touched for 14 days or more says "Not touched for 23 days". Press the arrow at the start of a row to see its steps and notes, or the title to open it. Choose **Working on**, **Waiting** or **To do** to see only those, **Not touched for** to hide tasks touched lately, and **Sort by** to change the order.
 
 ### Tasks on a page
 
@@ -31,7 +31,7 @@ A page shows **3 tasks** in its header when tasks belong to it: tasks whose line
 
 ### Epics
 
-**Keep an epic open.** An epic is done when all its tasks are done, and then it moves to **Finished epics**. For a customer or a project where tasks keep coming, open the epic and turn on **Keep open for ongoing tasks** under **Settings**. The epic stays among the open ones and says **Ongoing**, and you add the next task as it comes in. Turn it off to let the epic finish.
+**Keep an epic open.** An epic is done when all its tasks are done, and then it moves to **Finished epics**. For a customer or a project where tasks keep coming, open the epic and choose **Keep open for ongoing tasks** in its **More** menu. The epic stays among the open ones and says **Ongoing**, and you add the next task as it comes in. Turn it off to let the epic finish.
 
 The epics of a project stand under the project's name at the left, the others under **Other epics**. An epic made for a plan says **Part of the plan “…”** above its tasks, with **Open the plan**. **More** has New epic, Rename, Open the page, Open the epic page, Move this epic up or down and Delete.
 

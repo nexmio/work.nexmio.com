@@ -90,6 +90,17 @@ describe("TasksPanel", () => {
     expect(screen.queryByRole("button", { name: /Finished epics/ })).toBeNull();
   });
 
+  it("has Follow up under All epics, and choosing it keeps the choice", async () => {
+    render(<TasksPanel />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Follow up" }));
+    expect(useTaskStore.getState().chosenArea).toBe("__follow__");
+    expect(screen.getByRole("button", { name: "Follow up" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
   it("chooses an epic, keeps the choice and shows the task list", async () => {
     useUiStore.setState({ centerView: "epic" });
     render(<TasksPanel />);

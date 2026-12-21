@@ -10,7 +10,6 @@ import { InlineEdit, RowActions } from "@/components/RowActions";
 import { Trail } from "@/components/Trail";
 import { ViewHeader } from "@/components/ViewHeader";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { epicGroups, isOpen, noteName, openThenDone } from "@/lib/taskLogic";
 import { useAiBlocked } from "@/lib/useAiBlocked";
@@ -187,26 +186,6 @@ export function EpicPage() {
               </span>
             )}
           </div>
-
-          <section aria-label="Settings" className="rounded-lg border bg-muted/30 p-3">
-            <h3 className="section-label pb-1">Settings</h3>
-            <label className="flex items-start gap-2.5 text-sm">
-              <Checkbox
-                className="mt-1"
-                checked={group.keepOpen}
-                onChange={(e) => {
-                  void useTaskStore.getState().setKeepOpen(group.path, e.target.checked);
-                }}
-              />
-              <span>
-                <span className="font-medium">Keep open for ongoing tasks</span>
-                <span className="block text-xs text-muted-foreground">
-                  The epic stays among the open ones when all its tasks are done, so you can add the
-                  next one.
-                </span>
-              </span>
-            </label>
-          </section>
 
           <section aria-label="Tasks" className="rounded-lg border bg-card p-2">
             <h3 className="section-label px-2 pb-1 pt-1">Tasks</h3>

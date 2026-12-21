@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTask } from "@/test/taskFixtures";
 import { useTaskStore } from "@/stores/taskStore";
 import { DEFAULT_FILTERS, type FollowFilters } from "./followUp";
-import { FollowUpView, ViewSwitch } from "./FollowUpView";
+import { FollowUpView } from "./FollowUpView";
 
 vi.mock("@/lib/api", () => ({
   api: {},
@@ -81,17 +81,5 @@ describe("FollowUpView", () => {
   it("says so when nothing matches", () => {
     show({ ...DEFAULT_FILTERS, status: "waiting" });
     expect(screen.getByText("No open task matches these choices.")).toBeTruthy();
-  });
-});
-
-describe("ViewSwitch", () => {
-  it("shows which view is open and changes it", async () => {
-    const onChange = vi.fn();
-    render(<ViewSwitch follow={false} onChange={onChange} />);
-    expect(screen.getByRole("button", { name: "All epics" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Follow up" }));
-    expect(onChange).toHaveBeenCalledWith(true);
   });
 });

@@ -43,7 +43,8 @@ import { EpicLanes, lanesOf, lanesOrder } from "./EpicLanes";
 import { QuickLook } from "./QuickLook";
 import { PlanOfEpic } from "./PlanOfEpic";
 import { TaskRow } from "./TaskRow";
-import { FollowUpView, ViewSwitch } from "./FollowUpView";
+import { FollowUpView } from "./FollowUpView";
+import { KeepOpenMenuItem } from "./KeepOpenMenuItem";
 import { DEFAULT_FILTERS, followUp, type FollowFilters } from "./followUp";
 
 export { EpicProgress } from "./EpicProgress";
@@ -223,6 +224,7 @@ export function TasksView() {
           </DropdownMenuItem>
         )}
         {group !== null && group.adopted && <PinMenuItem path={group.path} kind="dropdown" />}
+        {group !== null && group.adopted && <KeepOpenMenuItem path={group.path} />}
         {group === null && findTasks}
         {group !== null && at !== -1 && (
           <>
@@ -359,14 +361,6 @@ export function TasksView() {
                 ],
               },
             ]}
-          />
-        )}
-        {(isAll || isFollow) && groups.length > 0 && (
-          <ViewSwitch
-            follow={isFollow}
-            onChange={(f) => {
-              useTaskStore.getState().chooseArea(f ? FOLLOW_AREA : ALL_AREA);
-            }}
           />
         )}
         {!isAll && !isFollow && menu}

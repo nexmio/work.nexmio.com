@@ -16,6 +16,7 @@ const apiMock = vi.hoisted(() => ({
   taskAdd: vi.fn(),
   taskAddStep: vi.fn(),
   taskMove: vi.fn(),
+  epicSetKeepOpen: vi.fn(),
   getEpicOrder: vi.fn(),
   getEpicsKeptOpen: vi.fn(() => Promise.resolve([])),
   setEpicOrder: vi.fn(),
@@ -34,7 +35,7 @@ import { useTaskStore } from "@/stores/taskStore";
 import { useTimerStore } from "@/stores/timerStore";
 import { useUiStore } from "@/stores/uiStore";
 import { useVaultStore } from "@/stores/vaultStore";
-import { ALL_AREA, LOOSE_AREA } from "@/lib/taskLogic";
+import { ALL_AREA, FOLLOW_AREA, LOOSE_AREA } from "@/lib/taskLogic";
 import { LinkResolver } from "@/lib/links";
 import { usePlanIndex } from "@/stores/planIndexStore";
 
@@ -417,17 +418,28 @@ describe("TasksView: every epic in rows, and one epic with status dots", () => {
     render(<TasksView />);
     expect(await screen.findByText("No epics yet.")).toBeInTheDocument();
   });
-  it("switches to the follow-up list with the epic of each task, and back to every epic", async () => {
-    useTaskStore.setState({ chosenArea: ALL_AREA });
-    const user = userEvent.setup({ advanceTimers: () => undefined });
+  it("shows the follow-up list with the epic of each task when it is chosen in the side panel", async () => {
+    useTaskStore.setState({ chosenArea: FOLLOW_AREA });
     render(<TasksView />);
-    await user.click(await screen.findByRole("button", { name: "Follow up" }));
     const list = await screen.findByRole("list", { name: "Open tasks" });
     expect(within(list).getByText("Write the steps")).toBeInTheDocument();
     expect(within(list).getAllByText("VPN guide").length).toBeGreaterThan(0);
     expect(within(list).getByText("Loose tasks")).toBeInTheDocument();
     expect(within(list).queryByText("Test on a Mac")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "All epics" }));
-    expect(screen.queryByRole("list", { name: "Open tasks" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Follow up" })).toBeInTheDocument();
+  });
+
+  it("keeps an epic open for ongoing tasks from its More menu", async () => {
+    apiMock.epicSetKeepOpen.mockResolvedValue(undefined);
+    useTaskStore.setState({ chosenArea: "Tasks/VPN guide.md", keepOpen: [] });
+    const user = userEvent.setup({ advanceTimers: () => undefined });
+    render(<TasksView />);
+    await user.click(await screen.findByRole("button", { name: "More for this epic" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Keep open for ongoing tasks" }));
+    expect(apiMock.epicSetKeepOpen).toHaveBeenCalledWith("Tasks/VPN guide.md", true);
+    await user.click(screen.getByRole("button", { name: "More for this epic" }));
+    expect(
+      await screen.findByRole("menuitem", { name: /Keep open for ongoing tasks\s*On/ }),
+    ).toBeInTheDocument();
   });
 });
