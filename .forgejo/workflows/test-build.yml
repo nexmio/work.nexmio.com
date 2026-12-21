@@ -4,12 +4,24 @@ name: Local check and test build
 # ignores this folder, so the workflows in .github/ are unchanged. The test build is Linux only; the
 # Windows installer and the Store package are built by GitHub (docs/RELEASING.md).
 #
+# After the checks, main and a version tag are sent to GitHub (job "publish"). It pushes for real
+# only on a push, when the variable PUBLISH_LIVE is "true" and the secret GH_PUSH_TOKEN exists;
+# started by hand it only says what it would send. Other branches and the test- tags never go.
+#
 # The packages are kept on the release (not a second copy as an artifact), and only the newest three
 # test releases are kept.
 
 on:
   push:
+    tags:
+      - "v*"
+    branches:
+      - "**"
   workflow_dispatch:
+    inputs:
+      build:
+        description: "Make the Linux packages too (no: only the checks and the publish dry run)"
+        default: "yes"
 
 concurrency:
   group: forgejo-${{ github.ref }}
@@ -33,7 +45,7 @@ jobs:
 
   # A Preview package for Linux, to download from the run and try. Started by hand (Run workflow).
   build:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.build != 'no'
     needs: check
     runs-on: ci
     permissions:
@@ -66,3 +78,24 @@ jobs:
           BRANCH: ${{ github.ref_name }}
           RUN: ${{ github.run_number }}
         run: node scripts/forgejo/make-release.mjs src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm src-tauri/target/release/bundle/appimage/*.AppImage
+
+  # Sends main (and a version tag) to GitHub, where the Windows and Store builds are made. Never
+  # forces; the rules and the dry run are in scripts/forgejo/publish-github.mjs.
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Send to GitHub
+        env:
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          PUBLISH_LIVE: ${{ vars.PUBLISH_LIVE }}
+          GH_PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN }}
+          GH_REPO: nexmio/work.nexmio.com
+        run: node scripts/forgejo/publish-github.mjs

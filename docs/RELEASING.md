@@ -58,6 +58,15 @@ Before anything goes to GitHub, the work can be checked and built on the local F
 
 **Only three are kept.** Each build makes a pre-release `test-<version>-<commit>-r<run>` with the packages; the script deletes older ones (and their tags) so only the newest three are on disk. The tags start with `test-`, never `v`, so GitHub never builds from them.
 
+### Forgejo sends to GitHub
+
+The job `publish` in `.forgejo/workflows/test-build.yml` sends `main`, and a version tag `vX.Y.Z`, from the local Forgejo to GitHub after the checks are green. Nothing else goes: not other branches, not the `test-` tags.
+
+- **A push to `main` on Forgejo** sends `main` to GitHub, as a plain fast-forward (it never forces, and stops if GitHub has commits Forgejo lacks). GitHub's CI runs on it, also on Windows. No release is built from a branch.
+- **A tag `vX.Y.Z` pushed to Forgejo** is sent only if it is the version in `package.json`, `CHANGELOG.md` has a finished section with a date for it, its commit is on `main` and already on GitHub, and GitHub has no such tag. GitHub then builds Preview from the tag. A pushed tag is never moved, so tag only after CI on GitHub is green.
+- **Switches.** The secret `GH_PUSH_TOKEN` (a fine-grained token for this repo with Contents: Read and write only) and the variable `PUBLISH_LIVE` (`true`) must both be set in Forgejo (repository → Settings → Actions). Without them, or when the run is started by hand (Run workflow), the job only says what it would send. Run workflow has the choice `build: no` to skip the packages.
+- **A failure on GitHub.** Fix it on a branch, test it on Forgejo, merge it to `main` on Forgejo: the push goes to GitHub again and CI runs again. A release build that failed because of the workflow is run again from GitHub (Actions → Release → Run workflow, with the tag); a wrong version needs a new patch version and a new tag.
+
 ## What the workflows do
 
 - `release.yml` (a tag): `prepare` checks the tag and whether it is on `main` (a tag on a hotfix branch builds nothing: it waits for Release Stable), makes the texts (`scripts/release/notes.mjs`: the GitHub text, the Store's "What's new" and the Store listing from `docs/STORE-LISTING.md`) and a draft release; `preview` builds (`.github/workflows/build.yml`, edition `preview`) and adds the files; `publish-preview` publishes the pre-release.
