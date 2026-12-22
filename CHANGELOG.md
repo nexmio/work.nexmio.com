@@ -8,6 +8,12 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-22
+
+### Changed
+
+- **The Preview package is sent to the Microsoft Store and submitted by the build.** The build now sends the package, the texts and the pictures to Partner Center and sends them for certification, so nobody needs to press Submit. Preview is hidden in the Store, so only people with its link can get it. The app itself is unchanged.
+
 ## [1.2.1] - 2026-12-22
 
 ### Changed

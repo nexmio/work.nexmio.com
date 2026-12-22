@@ -155,9 +155,11 @@ New-Item -ItemType Directory -Path $staging | Out-Null
 Copy-Item $PackagePath $staging
 foreach ($pic in $pictures) { Copy-Item $pic.path (Join-Path $staging "$($pic.type)-$([IO.Path]::GetFileName($pic.path))") }
 Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zip
-Invoke-RestMethod -Method Put -Uri $sub.fileUploadUrl -InFile $zip -Headers @{ "x-ms-blob-type" = "BlockBlob" } | Out-Null
 
+# Microsoft's order: update the submission first (it lists the files that are coming), then upload the
+# zip, then commit.
 Call Put "/applications/$AppId/submissions/$($sub.id)" $sub | Out-Null
+Invoke-RestMethod -Method Put -Uri $sub.fileUploadUrl -InFile $zip -Headers @{ "x-ms-blob-type" = "BlockBlob" } | Out-Null
 if ($NoCommit) {
   Write-Host "::notice::The submission $($sub.id) ($Edition, $fileName) is made in Partner Center and was not sent for certification (NoCommit). Open it, check it and press Submit."
   exit 0
