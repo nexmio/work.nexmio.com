@@ -159,6 +159,14 @@ export function MeetingFocus() {
     });
   }, [save]);
 
+  // The view can go away without Esc (the area is closed from outside): what was typed is written now,
+  // not after the pause, so no write is left waiting for a view that is gone.
+  useEffect(() => {
+    return () => {
+      void save();
+    };
+  }, [save]);
+
   useEffect(() => {
     if (path === null) return;
     const onKey = (e: KeyboardEvent): void => {

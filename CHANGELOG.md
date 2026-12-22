@@ -8,6 +8,10 @@ This list is kept short: it tells what Nexmio Work can do in each version. A sma
 
 ## [Unreleased]
 
+### Fixed
+
+- **What you type in a meeting is written at once if the meeting view closes.** The notes you typed in a meeting were written after a short pause; if the view went away in that pause, the write came late. It is now written when the view goes away.
+
 ## [1.2.2] - 2026-12-22
 
 ### Changed

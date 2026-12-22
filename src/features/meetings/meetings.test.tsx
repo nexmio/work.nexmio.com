@@ -142,6 +142,16 @@ describe("MeetingFocus", () => {
     );
   });
 
+  it("writes what was typed at once when the view goes away, not after the pause", async () => {
+    useUiStore.setState({ meetingFocus: PATH });
+    const { unmount } = render(<MeetingFocus />);
+    await screen.findByLabelText("Notes for the meeting");
+    typeInField("Notes for the meeting", "Typed just before it closed.");
+    expect(apiMock.writeNote).not.toHaveBeenCalled();
+    unmount();
+    expect(apiMock.writeNote.mock.calls.at(-1)?.[1]).toContain("Typed just before it closed.");
+  });
+
   it("adds an agenda item and marks it Now, and leaves with Esc after saving", async () => {
     useUiStore.setState({ meetingFocus: PATH });
     render(<MeetingFocus />);
