@@ -31,7 +31,7 @@ The package is built by `scripts/msix/Build-Msix.ps1` on Windows. The release wo
 4. **Submission API access** (Preview only, for now): in Entra make one app registration (one tenant, no redirect address) and a client secret. In Partner Center choose **Account settings → User management → Microsoft Entra applications → Add**, pick the app and give it the role **Developer** (use **Manager** if the first run says it lacks permission). One app and one secret serve Preview and Stable. Then add four **repository secrets** (Settings → Secrets and variables → Actions): `AZURE_AD_TENANT_ID` (Directory ID), `AZURE_AD_APPLICATION_CLIENT_ID` (Application ID), `AZURE_AD_APPLICATION_SECRET` (the secret's **Value**) and `SELLER_ID` (the number under **Organization profile → Identifiers**). The client secret expires: note the date and make a new one before it does.
 5. **The Store link on the website:** when Nexmio Work is live, put its address in `site/config.js`. Preview has no link there.
 
-Until step 4 is done, the workflow builds the packages and says "The Microsoft Store is not connected yet" instead of sending them. When it is done, the **Preview** run sends the package to Partner Center with `msstore publish --noCommit`: the submission is made but not sent for certification, so open it in Partner Center, check it and press **Submit**. Stable is never sent by the workflow. Remove `--noCommit` from `build.yml` when the submissions look right. The package version must be higher than the one the Store already has.
+Until step 4 is done, the workflow builds the packages and says "The Microsoft Store is not connected yet" instead of sending them. When it is done, the **Preview** run sends the package, the texts (description, search terms, What's new, features) and the pictures to Partner Center with `scripts/store/Submit-Store.ps1`, using the Microsoft Store submission API. It is run with `-NoCommit`: the submission is made but not sent for certification, so open it in Partner Center, check it and press **Submit**. Remove `-NoCommit` from `build.yml` when the submissions look right. Stable is never sent by the workflow. The package version must be higher than the one the Store already has. The script removes an unfinished submission before it makes a new one, so do not leave work in an open draft of the Preview product. `SELLER_ID` is not used by this script; keep it for later.
 
 ## 2. Try the package on a test Windows
 
@@ -43,12 +43,12 @@ On a Windows computer with the Windows SDK, Node, Rust and pnpm:
 pnpm install
 pnpm engine:fetch windows
 pnpm tauri build
-./scripts/msix/Build-Msix.ps1 -Version 1.2.0 -TestSign -DisplayName "Nexmio Work"
+./scripts/msix/Build-Msix.ps1 -Version 1.2.1 -TestSign -DisplayName "Nexmio Work"
 ```
 
-This makes the folder `msix-out` with, among other files, `NexmioWork_1.2.0.0_x64.msix` (unsigned, for the Store), `NexmioWork_1.2.0.0_x64_test.msix` (signed with a test certificate) and `nexmio-work-test.cer`.
+This makes the folder `msix-out` with, among other files, `NexmioWork_1.2.1.0_x64.msix` (unsigned, for the Store), `NexmioWork_1.2.1.0_x64_test.msix` (signed with a test certificate) and `nexmio-work-test.cer`.
 
-To try it on a test Windows (a virtual machine or Windows Sandbox, never your everyday or work computer), copy the test `.msix` and the `.cer` over. In PowerShell **as administrator** run `Import-Certificate -FilePath .\nexmio-work-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople`, then `Add-AppxPackage .\NexmioWork_1.2.0.0_x64_test.msix`. Remove it with `Get-AppxPackage *Nexmio* | Remove-AppxPackage`. The certificate makes Windows trust the test copy, which is why it must not be done on a computer you use for real.
+To try it on a test Windows (a virtual machine or Windows Sandbox, never your everyday or work computer), copy the test `.msix` and the `.cer` over. In PowerShell **as administrator** run `Import-Certificate -FilePath .\nexmio-work-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople`, then `Add-AppxPackage .\NexmioWork_1.2.1.0_x64_test.msix`. Remove it with `Get-AppxPackage *Nexmio* | Remove-AppxPackage`. The certificate makes Windows trust the test copy, which is why it must not be done on a computer you use for real.
 
 If a Build-Msix step fails, `makeappx` says what is wrong with the manifest.
 
