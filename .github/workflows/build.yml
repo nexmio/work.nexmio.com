@@ -102,3 +102,35 @@ jobs:
           name: nexmio-work-${{ inputs.edition }}-msix
           path: msix-out/NexmioWork_*_x64.msix
           if-no-files-found: warn
+
+      # Sends the Preview package to the Microsoft Store (docs/MSIX.md). Only Preview: Stable is the
+      # public app and is sent by hand until the owner decides otherwise. It does nothing until the
+      # four secrets and STORE_APP_ID exist, and a problem here never stops the installers.
+      # "--noCommit" makes the submission in Partner Center but does not send it for certification, so
+      # the owner looks at it first.
+      - name: Set up the Microsoft Store command line
+        if: matrix.platform == 'windows-latest' && inputs.edition == 'preview' && steps.msix.outcome == 'success'
+        continue-on-error: true
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+
+      - name: Send the Preview package to the Microsoft Store
+        if: matrix.platform == 'windows-latest' && inputs.edition == 'preview' && steps.msix.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          STORE_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          STORE_CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          STORE_CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+          STORE_SELLER_ID: ${{ secrets.SELLER_ID }}
+          STORE_APP_ID: ${{ vars.STORE_APP_ID }}
+        run: |
+          foreach ($n in 'STORE_TENANT_ID', 'STORE_CLIENT_ID', 'STORE_CLIENT_SECRET', 'STORE_SELLER_ID', 'STORE_APP_ID') {
+            if (-not (Get-Item "env:$n" -ErrorAction SilentlyContinue).Value) {
+              Write-Host "::notice::The Microsoft Store is not connected yet ($n is missing). The package is kept as a download of this run."
+              exit 0
+            }
+          }
+          $pkg = Get-ChildItem msix-out -Filter 'NexmioWork_*_x64.msix' | Where-Object { $_.Name -notlike '*_test*' } | Select-Object -First 1
+          if (-not $pkg) { throw 'The Store package was not found in msix-out.' }
+          msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
+          msstore publish $pkg.FullName -id $env:STORE_APP_ID --noCommit

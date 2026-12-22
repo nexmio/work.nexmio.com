@@ -28,10 +28,10 @@ The package is built by `scripts/msix/Build-Msix.ps1` on Windows. The release wo
    The two values that belong to the developer account are the same for both products: `MSIX_PUBLISHER` (**Package/Identity/Publisher**, the whole `CN=…` text) and `MSIX_PUBLISHER_DISPLAY_NAME` (**Package/Properties/PublisherDisplayName**). Put them once under **Settings → Secrets and variables → Actions → Variables** (repository variables). They are public identifiers, not secrets.
 
 3. Done: nothing more to enter here.
-4. **Submission API access:** in Partner Center choose **Account settings → User management → Azure AD applications → Add Azure AD application** (make an app registration in Azure and a client secret first, with the role **Manager**). Then add the three values as **secrets**: `STORE_TENANT_ID`, `STORE_CLIENT_ID`, `STORE_CLIENT_SECRET`.
+4. **Submission API access** (Preview only, for now): in Entra make one app registration (one tenant, no redirect address) and a client secret. In Partner Center choose **Account settings → User management → Microsoft Entra applications → Add**, pick the app and give it the role **Developer** (use **Manager** if the first run says it lacks permission). One app and one secret serve Preview and Stable. Then add four **repository secrets** (Settings → Secrets and variables → Actions): `AZURE_AD_TENANT_ID` (Directory ID), `AZURE_AD_APPLICATION_CLIENT_ID` (Application ID), `AZURE_AD_APPLICATION_SECRET` (the secret's **Value**) and `SELLER_ID` (the number under **Organization profile → Identifiers**). The client secret expires: note the date and make a new one before it does.
 5. **The Store link on the website:** when Nexmio Work is live, put its address in `site/config.js`. Preview has no link there.
 
-Until step 4 is done, the workflow builds the packages and says "The Microsoft Store is not connected yet" instead of sending them.
+Until step 4 is done, the workflow builds the packages and says "The Microsoft Store is not connected yet" instead of sending them. When it is done, the **Preview** run sends the package to Partner Center with `msstore publish --noCommit`: the submission is made but not sent for certification, so open it in Partner Center, check it and press **Submit**. Stable is never sent by the workflow. Remove `--noCommit` from `build.yml` when the submissions look right. The package version must be higher than the one the Store already has.
 
 ## 2. Try the package on a test Windows
 
