@@ -103,21 +103,21 @@ jobs:
           path: msix-out/NexmioWork_*_x64.msix
           if-no-files-found: warn
 
-      # Sends the Preview package, the texts and the pictures to the Microsoft Store (see docs/MSIX.md
-      # and scripts/store/Submit-Store.ps1). Only Preview: Stable is the public app and is sent by hand
-      # until the owner decides otherwise. It does nothing until the four secrets and STORE_APP_ID
-      # exist, and a problem here never stops the installers. The submission is sent for certification;
-      # Preview is hidden, so only people with the direct link can get it. Add "-NoCommit" to make the
-      # submission in Partner Center without sending it, to look at it first.
+      # Sends the package, the texts and the pictures to the Microsoft Store (see docs/MSIX.md and
+      # scripts/store/Submit-Store.ps1), for Preview (hidden, direct link only) and for Stable (the
+      # public app). Starting Release Stable is the decision, so the submission is sent for
+      # certification. It does nothing until the secrets and STORE_APP_ID of the environment exist, and
+      # a problem here never stops the installers. Add "-NoCommit" to make the submission in Partner
+      # Center without sending it, to look at it first.
       - uses: actions/download-artifact@v4
-        if: matrix.platform == 'windows-latest' && inputs.edition == 'preview' && steps.msix.outcome == 'success'
+        if: matrix.platform == 'windows-latest' && steps.msix.outcome == 'success'
         continue-on-error: true
         with:
           name: release-texts
           path: release-texts
 
-      - name: Send the Preview package to the Microsoft Store
-        if: matrix.platform == 'windows-latest' && inputs.edition == 'preview' && steps.msix.outcome == 'success'
+      - name: Send the package to the Microsoft Store
+        if: matrix.platform == 'windows-latest' && steps.msix.outcome == 'success'
         continue-on-error: true
         shell: pwsh
         env:
@@ -128,4 +128,4 @@ jobs:
           $pkg = (Get-ChildItem msix-out -Filter 'NexmioWork_*_x64.msix' | Where-Object { $_.Name -notlike '*_test*' } | Select-Object -First 1).FullName
           ./scripts/store/Submit-Store.ps1 -AppId "${{ vars.STORE_APP_ID }}" `
             -PackagePath $pkg -ListingJson release-texts/store-listing.json -NotesFile release-texts/store-notes.txt `
-            -Edition Preview
+            -Edition ${{ inputs.edition == 'stable' && 'Stable' || 'Preview' }}

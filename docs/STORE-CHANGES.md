@@ -1,6 +1,6 @@
 # Waiting to be entered in Partner Center
 
-The Store texts are uploaded by hand, so a change in this repository reaches the Store only when someone enters it. This file lists what is waiting. At every release Claude adds what has changed since the last one and tells the owner (see [RELEASING.md](RELEASING.md)). An item is removed when the owner says it is entered. Each item is for **both** products (Nexmio Work Preview and Nexmio Work) unless it says otherwise; tick the one that is done.
+The release sends the package, the texts and the pictures itself; this file lists what it does not send and what is waiting to be entered in Partner Center by hand (age rating, price, markets, category, visibility, the privacy policy text). At every release Claude adds what has changed since the last one and tells the owner (see [RELEASING.md](RELEASING.md)). An item is removed when the owner says it is entered. Each item is for **both** products (Nexmio Work Preview and Nexmio Work) unless it says otherwise; tick the one that is done.
 
 The new texts are in the artifact `release-texts` of the release run, and in [STORE-LISTING.md](STORE-LISTING.md).
 
